@@ -500,9 +500,18 @@ function WeddingInvitation() {
             </motion.button>
 
             {/* Hero Section */}
-            <section className="min-h-[100dvh] w-full flex items-center justify-center p-4 md:p-12 relative overflow-hidden bg-[#faf9f6]">
-              {/* Background texture */}
-              <div className="absolute inset-0 opacity-[0.03] paper-grain" />
+            <section className="min-h-[100dvh] w-full flex items-center justify-center p-4 md:p-12 relative overflow-hidden bg-stone-900">
+              {/* Main Background Image */}
+              <div 
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-60 scale-105"
+                style={{ backgroundImage: 'url("/images/hero_bg.jpeg")' }}
+              />
+              
+              {/* Elegant overlay gradient */}
+              <div className="absolute inset-0 bg-gradient-to-b from-stone-900/40 via-transparent to-stone-900/60" />
+              
+              {/* Paper texture overlay */}
+              <div className="absolute inset-0 opacity-20 mix-blend-overlay paper-grain pointer-events-none" />
 
               {/* Large Watermark Monogram */}
               <motion.div
@@ -521,6 +530,12 @@ function WeddingInvitation() {
                 transition={{ duration: 1.2, delay: 0.2, ease: [0.25, 1, 0.5, 1] }}
                 className="relative z-10 w-full max-w-[420px] min-h-[500px] h-[85vh] md:h-[80vh] bg-[#ffffff] rounded-t-full shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] border border-theme-100 flex flex-col items-center overflow-hidden p-6 pt-12 md:p-10 md:pt-16"
               >
+                {/* Internal Watermark Image */}
+                <div 
+                  className="absolute inset-0 opacity-[0.08] mix-blend-multiply bg-cover bg-center grayscale pointer-events-none"
+                  style={{ backgroundImage: 'url("/images/hero_bg.jpeg")' }}
+                />
+
                 {/* Arch outline decoration */}
                 <div className="absolute inset-3 sm:inset-5 border-[0.5px] border-theme-400/40 rounded-t-full pointer-events-none" />
                 <div className="absolute inset-4 sm:inset-6 border border-theme-200/40 rounded-t-full pointer-events-none" />
