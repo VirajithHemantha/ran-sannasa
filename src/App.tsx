@@ -210,7 +210,7 @@ function WeddingInvitation() {
   const [submitted, setSubmitted] = useState({ rsvp: false, wish: false });
 
   // IMPORTANT: Replace this with your actual Google Apps Script Web App URL
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXpiN8i9FRi9bnGaSBWY2ue2dGSVPlOUfzH_NGhLpXdTBFKeJgKPjasnYOVotqhJL8/exec";
+  const SCRIPT_URL = import.meta.env.VITE_SCRIPT_URL;
 
   const handleRSVPSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -218,11 +218,20 @@ function WeddingInvitation() {
 
     setIsSubmitting({ ...isSubmitting, rsvp: true });
     try {
+      const formData = new URLSearchParams();
+      Object.entries({ ...rsvpData, formType: 'rsvp' }).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+
+      if (!SCRIPT_URL) {
+        throw new Error("VITE_SCRIPT_URL is not defined. Please restart your dev server.");
+      }
+
       await fetch(SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...rsvpData, formType: 'rsvp' }),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formData.toString(),
       });
       setSubmitted({ ...submitted, rsvp: true });
     } catch (error) {
@@ -239,11 +248,20 @@ function WeddingInvitation() {
 
     setIsSubmitting({ ...isSubmitting, wish: true });
     try {
+      const formData = new URLSearchParams();
+      Object.entries({ ...wishData, formType: 'wish' }).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+
+      if (!SCRIPT_URL) {
+        throw new Error("VITE_SCRIPT_URL is not defined. Please restart your dev server.");
+      }
+
       await fetch(SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...wishData, formType: 'wish' }),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formData.toString(),
       });
       setSubmitted({ ...submitted, wish: true });
     } catch (error) {
