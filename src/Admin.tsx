@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 
 const PREFIXES = ["Mr.", "Mrs.", "Ms.", "Mr. & Mrs.", "Dr.", "Family"];
 
-export function Admin() {
+export function Admin({ base = "/" }: { base?: string }) {
   const [prefix, setPrefix] = useState(PREFIXES[0]);
   const [name, setName] = useState("");
   const [copied, setCopied] = useState(false);
   const guest = `${prefix} ${name}`.trim();
-  const link = name.trim() ? `${location.origin}/?to=${encodeURIComponent(guest)}` : "";
+  const link = name.trim() ? `${location.origin}${base}?to=${encodeURIComponent(guest)}` : "";
 
   const copy = async () => {
     await navigator.clipboard.writeText(link);
@@ -36,7 +36,7 @@ export function Admin() {
       </form>
       <p className="admin-links">
         {link && <a href={link} target="_blank" rel="noreferrer">Preview this invitation</a>}
-        <Link to="/">Back to the site</Link>
+        <Link to={base}>Back to the site</Link>
       </p>
     </main>
   );

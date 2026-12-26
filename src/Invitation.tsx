@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { TEXT, WEDDING as w, type Lang } from "./wedding";
 
-const LangContext = createContext<Lang>("en");
+export const LangContext = createContext<Lang>("en");
 const useText = () => TEXT[useContext(LangContext)];
 
 const SCRIPT_URL = import.meta.env.VITE_SCRIPT_URL as string | undefined;
@@ -43,7 +43,7 @@ function Heading({ children, sinhala }: { children: ReactNode; sinhala?: string 
   );
 }
 
-function Countdown() {
+export function Countdown() {
   const t = useText();
   const target = new Date(w.start).getTime();
   const [now, setNow] = useState(Date.now());
@@ -69,7 +69,7 @@ function Countdown() {
   );
 }
 
-function Rsvp({ guest }: { guest: string }) {
+export function Rsvp({ guest }: { guest: string }) {
   const t = useText();
   const { state, submit } = useSend();
   const [d, setD] = useState({ name: guest, guests: "1", dietary: "" });
@@ -99,7 +99,7 @@ function Rsvp({ guest }: { guest: string }) {
   );
 }
 
-function Blessing() {
+export function Blessing() {
   const t = useText();
   const { state, submit } = useSend();
   const [d, setD] = useState({ name: "", message: "" });
