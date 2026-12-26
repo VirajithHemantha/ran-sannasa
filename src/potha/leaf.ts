@@ -1,5 +1,4 @@
 /** Leaves are bent by slicing them into hinged strips, each carrying a copy of the page art. */
-const STRIPS = 12;
 const el = (cls: string, parent?: HTMLElement) => {
   const d = document.createElement("div");
   d.className = cls;
@@ -39,7 +38,7 @@ export class Turning {
   private strips: HTMLElement[] = [];
   private source: HTMLElement | null = null;
 
-  constructor(host: HTMLElement) {
+  constructor(host: HTMLElement, public count: number) {
     this.root.setAttribute("aria-hidden", "true");
     this.root.inert = true;
     host.append(this.root);
@@ -50,9 +49,9 @@ export class Turning {
     this.clear();
     this.source = leaf;
     const H = leaf.offsetHeight;
-    const h = H / STRIPS;
+    const h = H / this.count;
     let parent: HTMLElement = this.root;
-    for (let i = 0; i < STRIPS; i++) {
+    for (let i = 0; i < this.count; i++) {
       const s = panel(leaf, i * h, h, H);
       s.style.top = i ? `${h}px` : "0";
       parent.append(s);
@@ -66,7 +65,7 @@ export class Turning {
     const lift = Math.sin(Math.PI * Math.min(1, p * 1.04));
     const hinge = 106 * p * p * (3 - 2 * p);
     let angle = hinge;
-    const bends = this.strips.map((_, i) => (i ? lift * (2.2 + (i / STRIPS) * 6.2) : 0));
+    const bends = this.strips.map((_, i) => (i ? (lift * (2.2 + (i / this.count) * 6.2) * 12) / this.count : 0));
     // light falls off smoothly along the bend, so each strip shades towards the next
     const light = (deg: number) => {
       const a = (deg * Math.PI) / 180;
@@ -75,6 +74,9 @@ export class Turning {
     this.strips.forEach((s, i) => {
       angle += bends[i];
       s.style.transform = `rotateX(${(i ? bends[i] : hinge).toFixed(3)}deg)`;
+      // which side faces us is decided here as well as in CSS: some phones get backface-visibility wrong
+      (s.firstElementChild as HTMLElement).style.visibility = angle > 95 ? "hidden" : "visible";
+      (s.children[1] as HTMLElement).style.visibility = angle < 80 ? "hidden" : "visible";
       const [d1, g1] = light(angle - bends[i] / 2), [d2, g2] = light(angle + (bends[i + 1] ?? 0) / 2);
       s.style.setProperty("--dark", d1.toFixed(3));
       s.style.setProperty("--dark2", d2.toFixed(3));

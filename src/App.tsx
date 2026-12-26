@@ -1,12 +1,15 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Admin } from "./Admin";
+import { lazyPage, Resilient } from "./Resilient";
 
-const Sannasa = lazy(() => import("./Sannasa").then((m) => ({ default: m.Sannasa })));
-const Potha = lazy(() => import("./potha/Potha").then((m) => ({ default: m.Potha })));
+const Sannasa = lazyPage(() => import("./Sannasa").then((m) => ({ default: m.Sannasa })));
+const Potha = lazyPage(() => import("./potha/Potha").then((m) => ({ default: m.Potha })));
+const Treasure = lazyPage(() => import("./treasure/Treasure").then((m) => ({ default: m.Treasure })));
 
 export default function App() {
   return (
+    <Resilient>
     <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Sannasa />} />
@@ -14,7 +17,11 @@ export default function App() {
         {/* the palm-leaf manuscript edition */}
         <Route path="/1" element={<Potha />} />
         <Route path="/1/admin" element={<Admin base="/1" />} />
+        {/* the royal treasure chest edition */}
+        <Route path="/2" element={<Treasure />} />
+        <Route path="/2/admin" element={<Admin base="/2" />} />
       </Routes>
     </Suspense>
+    </Resilient>
   );
 }

@@ -1,27 +1,25 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Blessing, Countdown, LangContext, Rsvp } from "../Invitation";
 import { TEXT, WEDDING as w, type Lang } from "../wedding";
 import { createPotha, type Engine } from "./engine";
 import "./potha.css";
-
-gsap.registerPlugin(ScrollTrigger);
 
 /** Lines that exist only in this edition; every wedding detail comes from ../wedding. */
 const EXTRA = {
   en: {
     front: ["Wedding", "Invitation"],
     untie: "Untie the golden cord to discover our invitation.",
-    turn: "Scroll or swipe to turn the leaf",
+    next: "Turn to the next page",
+    loading: "Your invitation is on its way",
     thanks: "Your presence and your blessings are the greatest gift we could receive.",
     leaf: (i: number) => `Leaf ${i} of 8`,
   },
   si: {
     front: ["මංගල", "ආරාධනා"],
     untie: "අපගේ ආරාධනය කියවීමට රන් පොට ලිහන්න.",
-    turn: "පිටුව පෙරළීමට ඉහළට අදින්න",
+    next: "ඊළඟ පිටුව පෙරළන්න",
+    loading: "ඔබගේ ආරාධනය සූදානම් වෙමින් පවතී",
     thanks: "ඔබගේ පැමිණීමත් ආශීර්වාදයත් අපට ලැබෙන අගනාම තිළිණයයි.",
     leaf: (i: number) => `පිටුව ${i} / 8`,
   },
@@ -73,7 +71,7 @@ export function Potha() {
     createPotha(el, {
       onReady: () => setReady(true),
       onUntie: play,
-      onOpened: () => { html.classList.remove("is-sealed"); setOpened(true); },
+      onOpened: () => setOpened(true),
       onPage: setPage,
     }, ac.signal).then((e) => {
       if (ac.signal.aborted) e?.destroy();
@@ -149,7 +147,6 @@ export function Potha() {
               <p className="pp-soft">{t.together}</p>
               <h1>{names}</h1>
               <p className="pp-date">{t.fullDate}</p>
-              <p className="pp-turnhint">{x.turn}</p>
             </Leaf>
 
             <Leaf name="guest">
@@ -231,6 +228,11 @@ export function Potha() {
         <button type="button" className="pp-seal" data-p="seal" tabIndex={-1} hidden={opened} aria-hidden="true" />
         <button type="button" className="pp-cord" data-p="cord" hidden={opened} aria-label={x.untie} />
 
+        <button type="button" className="pp-next" data-p="next" hidden={!opened || page === 7} key="next">
+          <span key={page}>{x.next}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14.5 12 8l7 6.5M5 19l7-6.5 7 6.5" /></svg>
+        </button>
+
         <nav className="pp-tools">
           {(["si", "en"] as const).map((l) => (
             <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l === "si" ? "සිංහල" : "EN"}</button>
@@ -245,7 +247,7 @@ export function Potha() {
           )}
         </nav>
         <p className="pp-sr" role="status">{opened ? x.leaf(page + 1) : ""}</p>
-        <div data-p="track" />
+        {!ready && <p className="pp-loading" role="status"><i className="em-sun" aria-hidden="true" />{x.loading}</p>}
       </div>
     </LangContext>
   );

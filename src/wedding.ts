@@ -1,9 +1,9 @@
 /** Every wedding detail and every line of text on the invitation lives here. */
 export const WEDDING = {
   /** Poruwa ceremony, Sri Lanka time */
-  start: "2026-08-03T10:52:00+05:30",
-  day: "03",
-  year: "2026",
+  start: "2027-05-15T10:52:00+05:30",
+  day: "15",
+  year: "2027",
   directions: "https://maps.app.goo.gl/m53GY9Ao6oDibyXp7",
   mapEmbed:
     "https://maps.google.com/maps?q=Heritage%20Grand%20Badulla&t=&z=14&ie=UTF8&iwloc=&output=embed",
@@ -16,9 +16,9 @@ const en = {
   groomParents: ["Mr. G.H.H Wijaya Shantha", "& Mrs. P.M Renuka Ranjani"],
   daughter: "Beloved daughter of",
   son: "Beloved son of",
-  weekday: "Monday",
-  month: "August",
-  fullDate: "03 August 2026",
+  weekday: "Saturday",
+  month: "May",
+  fullDate: "15 May 2027",
   venue: "Heritage Grand",
   city: "Badulla",
   timeline: [
@@ -69,9 +69,9 @@ const si: Text = {
   groomParents: ["ජී.එච්.එච්. විජය ශාන්ත මහතාගේ සහ", "පී.එම්. රේණුකා රංජනී මහත්මියගේ"],
   daughter: "ආදරණීය දියණිය",
   son: "ආදරණීය පුතණුවන්",
-  weekday: "සඳුදා",
-  month: "අගෝස්තු",
-  fullDate: "2026 අගෝස්තු 03",
+  weekday: "සෙනසුරාදා",
+  month: "මැයි",
+  fullDate: "2027 මැයි 15",
   venue: "හෙරිටේජ් ග්‍රෑන්ඩ්",
   city: "බදුල්ල",
   timeline: [

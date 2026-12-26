@@ -1,17 +1,31 @@
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Rope, ROPE_STEP } from "../scene/rope";
 import { layCord, sprite } from "./cord";
 import { panel, Turning } from "./leaf";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const load = (n: string) =>
+/** Fetches a picture, trying again on a weak signal and never waiting for ever. */
+const load = (n: string, tries = 3) =>
   new Promise<HTMLImageElement>((ok, fail) => {
-    const i = new Image();
-    i.onload = () => ok(i);
-    i.onerror = () => fail(new Error(`Could not load ${n}`));
-    i.src = `/potha/${n}.webp`;
+    const attempt = (k: number) => {
+      const i = new Image();
+      let done = false;
+      const again = () => {
+        if (done) return;
+        done = true;
+        i.onload = i.onerror = null;
+        if (k < tries) setTimeout(attempt, 500 * k, k + 1);
+        else fail(new Error(`Could not load ${n}`));
+      };
+      const timer = setTimeout(again, 9000 * k);
+      i.onload = () => { if (!done) { done = true; clearTimeout(timer); ok(i); } };
+      i.onerror = () => { clearTimeout(timer); again(); };
+      i.src = `/potha/${n}.webp`;
+    };
+    attempt(1);
   });
+/** Decoration: wait for it a while, but open the book without it. */
+const wish = (n: string) => Promise.race([load(n).catch(() => null), new Promise<null>((r) => setTimeout(r, 7000, null))]);
 
 type Mote = { x: number; y: number; vx: number; vy: number; r: number; life: number; max: number; ph: number };
 export type Engine = { go(page: number): void; refresh(): void; destroy(): void };
@@ -24,21 +38,23 @@ export async function createPotha(
   signal: AbortSignal,
 ): Promise<Engine | null> {
   const $ = (n: string) => root.querySelector<HTMLElement>(`[data-p="${n}"]`)!;
-  const [tile, sealImg, tasselImg, sealGlint] = await Promise.all([
-    load("cord"), load("seal"), load("tassel"), load("seal-glint"),
+  const [sealGlint, tile, sealImg, tasselImg] = await Promise.all([
+    wish("seal-glint"), load("cord"), load("seal"), load("tassel"),
     // decoded up front so the lid never lifts on an empty page
-    ...["cover", "base", "inner", "title-leaf", "background", "cover-glint", "sun", "moon", "leaf-top", "leaf-mid", "leaf-bot"].map(load),
+    ...["cover", "base", "inner", "title-leaf", "leaf-top", "leaf-mid", "leaf-bot"].map((n) => load(n)),
+    ...["background", "sun", "moon"].map(wish),
   ]);
   if (signal.aborted) return null;
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [book, lid, leaves, blank, front, cast, cordBtn, sealBtn, hint, track, under, shade, cloth, glow, giltLid, giltLeaf] =
-    ["book", "lid", "leaves", "blank", "front", "cast", "cord", "seal", "hint", "track", "under", "shade", "cloth", "glow", "giltLid", "giltLeaf"].map($);
+  const [book, lid, leaves, blank, front, cast, cordBtn, sealBtn, hint, under, shade, cloth, glow, giltLid, giltLeaf] =
+    ["book", "lid", "leaves", "blank", "front", "cast", "cord", "seal", "hint", "under", "shade", "cloth", "glow", "giltLid", "giltLeaf"].map($);
   const pages = [...leaves.querySelectorAll<HTMLElement>("[data-page]")];
   const last = pages.length - 1;
   const canvas = $("overlay") as HTMLCanvasElement;
   const ctx = canvas.getContext("2d")!;
-  const turning = new Turning(leaves);
+  gsap.ticker.lagSmoothing(900, 250); // on a slow phone a turn may skip frames, but still ends on time
+  const turning = new Turning(leaves, Math.min(innerWidth, innerHeight) < 700 ? 8 : 12);
 
   let phase: "closed" | "opening" | "open" = "closed";
   let vw = 0, vh = 0, W = 0, h0 = 0, pw = 0, ph = 0, H = 0, bx = 0, closedY = 0, openY = 0;
@@ -50,21 +66,21 @@ export async function createPotha(
 
   function measure() {
     vw = root.clientWidth;
-    vh = $("probe").offsetHeight; // 100svh: steady while the address bar or keyboard moves
+    vh = $("probe").offsetHeight || innerHeight; // 100svh: steady while the address bar or keyboard moves
     const tall = vw < 700 || vh / vw > 1.15;
     const short = vh < 520 && !tall;
     W = short ? Math.min(vw * 0.86, (vh - 12) * 1.7) : Math.min(vw * (tall ? 0.93 : 0.9), 1040, (vh - 84) / 0.87);
     h0 = W * 0.576;
     pw = W * 0.97;
     ph = pw * 0.572;
-    H = tall ? clamp(vh - W * 0.205 - 68, ph, pw * 1.78) : ph;
+    H = tall ? clamp(vh - W * 0.205 - 92, ph, pw * 1.78) : ph;
     bx = (vw - W) / 2;
     tail = W * (tall ? 0.15 : 0.085);
     tasH = W * (tall ? 0.4 : 0.31);
     tasW = (tasH * tasselImg.width) / tasselImg.height;
     cw = Math.max(6.5, W * 0.0205);
     closedY = Math.max(short ? 10 : 24, (vh - (h0 * 0.52 + W * 0.13 + tail + tasH)) / 2 + (tall ? 0 : -18));
-    openY = short ? (vh - H) / 2 : Math.max(W * 0.205 + (tall ? 46 : 14), (vh - H - (tall ? 0 : W * 0.11) + W * 0.19) / 2);
+    openY = short ? (vh - H) / 2 : tall ? Math.max(W * 0.205 + 46, (vh - H + W * 0.19 - 24) / 2) : Math.max(W * 0.205 + 14, (vh - H + W * 0.08 - 50) / 2);
     const st = root.style;
     st.setProperty("--W", `${W}px`);
     st.setProperty("--h0", `${h0}px`);
@@ -75,13 +91,14 @@ export async function createPotha(
     root.toggleAttribute("data-tall", tall);
     book.style.left = `${bx}px`;
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = vw * dpr;
-    canvas.height = vh * dpr;
+    if (phase !== "open") { canvas.width = vw * dpr; canvas.height = vh * dpr; }
     canvas.style.height = `${vh}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingQuality = "high";
-    sealSp = sprite(sealImg, W * 0.298, (W * 0.298 * sealImg.height) / sealImg.width, 14, W * 0.013);
-    tasSp = sprite(tasselImg, tasW, tasH, 8, W * 0.012);
+    if (phase !== "open") {
+      sealSp = sprite(sealImg, W * 0.298, (W * 0.298 * sealImg.height) / sealImg.width, 14, W * 0.013);
+      tasSp = sprite(tasselImg, tasW, tasH, 8, W * 0.012);
+    }
     turning.clear();
     if (phase === "closed") tie();
   }
@@ -187,12 +204,9 @@ export async function createPotha(
     root.toggleAttribute("data-open", true);
     cb.onOpened();
     show();
-    bindScroll();
   }
 
   const o = { signal };
-  // a wheel or finger always takes over from a keyboard turn
-  for (const n of ["wheel", "touchstart"]) addEventListener(n, () => travel?.kill(), { signal, passive: true });
   const down = (e: PointerEvent) => {
     if (phase !== "closed" || e.button > 0) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -260,54 +274,93 @@ export async function createPotha(
     if (now !== shown) cb.onPage((shown = now));
   }
 
-  let st: ScrollTrigger | undefined;
-  function bindScroll() {
-    track.style.height = `${100 + 85 * last}svh`;
-    const tw = gsap.to(s, {
-      f: last, ease: "none", onUpdate: show,
-      scrollTrigger: {
-        trigger: track, start: "top top", end: "bottom bottom", scrub: 0.55,
-        snap: {
-          // one swipe turns one leaf: rest if already flat, otherwise finish the turn under way
-          snapTo: (_v, self) => {
-            const f = self!.progress * last, n = Math.round(f);
-            return (Math.abs(f - n) < 0.05 ? n : self!.direction > 0 ? Math.ceil(f) : Math.floor(f)) / last;
-          },
-          inertia: false, duration: { min: 0.35, max: 0.95 }, delay: 0.04, ease: "sine.inOut",
-        },
-      },
-    });
-    st = tw.scrollTrigger!;
-    ScrollTrigger.refresh();
-  }
+  // One gesture turns exactly one leaf. The turn is not tied to the page's scroll position, because a
+  // phone keeps scrolling after the finger has gone and the leaves would go on turning by themselves.
   let travel: gsap.core.Tween | undefined;
   let goal = 0;
+  const busy = () => !!travel?.isActive();
   const go = (i: number) => {
-    if (!st) return;
-    st.getTween(true)?.kill(); // a snap in progress would pull against us
+    if (phase !== "open") return;
     travel?.kill();
-    goal = clamp(i, 0, last);
-    const v = { y: window.scrollY };
-    travel = gsap.to(v, {
-      y: st.start + ((st.end - st.start) * goal) / last, duration: reduced ? 0 : 1.2, ease: "sine.inOut",
-      onUpdate: () => window.scrollTo(0, v.y),
+    goal = clamp(Math.round(i), 0, last);
+    const far = Math.abs(goal - s.f);
+    if (far > 0.5) (document.activeElement as HTMLElement | null)?.closest(".pp-leaf") && (document.activeElement as HTMLElement).blur();
+    travel = gsap.to(s, {
+      f: goal, duration: reduced ? 0 : 0.35 + 0.8 * Math.min(1, far), ease: far > 0.9 ? "sine.inOut" : "sine.out", onUpdate: show, onComplete: show,
     });
   };
+
+  let hold: { id: number; x: number; y: number; from: number; along: "x" | "y" | null; d: number; v: number; t: number } | null = null;
+  const letGo = (cancel = false) => {
+    const h = hold;
+    hold = null;
+    if (!h?.along) return;
+    const p = s.f - h.from;
+    const flick = Math.abs(h.v) > 0.45 && Math.sign(h.v) === Math.sign(p) && performance.now() - h.t < 90;
+    go(!cancel && (Math.abs(p) > 0.24 || (flick && Math.abs(p) > 0.03)) ? h.from + Math.sign(p) : h.from);
+  };
+  root.addEventListener("pointerdown", (e) => {
+    if (hold) { if (e.pointerId !== hold.id) letGo(true); return; } // a second finger is a pinch, not a turn
+    if (phase !== "open" || busy() || !e.isPrimary || e.button > 0) return;
+    if (e.pointerType === "mouse" && (e.target as HTMLElement).closest("input,select,textarea,button,a")) return;
+    hold = { id: e.pointerId, x: e.clientX, y: e.clientY, from: Math.round(s.f), along: null, d: 0, v: 0, t: performance.now() };
+  }, o);
+  addEventListener("pointermove", (e) => {
+    if (!hold || e.pointerId !== hold.id) return;
+    const dx = hold.x - e.clientX, dy = hold.y - e.clientY;
+    if (!hold.along) {
+      if (Math.hypot(dx, dy) < 12) return;
+      hold.along = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      hold.x = e.clientX; hold.y = e.clientY; // start from here, so the leaf does not jump
+      root.setPointerCapture?.(e.pointerId);
+      return;
+    }
+    const d = hold.along === "x" ? dx : dy, now = performance.now();
+    if (now > hold.t) hold.v = 0.6 * hold.v + (0.4 * (d - hold.d)) / (now - hold.t);
+    hold.d = d; hold.t = now;
+    if (reduced) { s.f = hold.from + clamp(d / 300, -0.49, 0.49); return; }
+    s.f = clamp(hold.from + clamp(d / (Math.min(vh, 900) * 0.62), -0.98, 0.98), 0, last);
+    show();
+  }, o);
+  addEventListener("pointerup", (e) => { if (e.pointerId === hold?.id) letGo(); }, o);
+  addEventListener("pointercancel", (e) => { if (e.pointerId === hold?.id) letGo(true); }, o);
+
+  // A wheel or trackpad sends a long tail of events: after a turn, wait for quiet before the next.
+  let rolled = 0, lastWheel = 0, turnedAt = -1e4, lastD = 0, waiting = false;
+  addEventListener("wheel", (e) => {
+    if (phase !== "open" || e.ctrlKey) return;
+    const now = performance.now(), quiet = now - lastWheel > 170;
+    lastWheel = now;
+    const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 30 : 1);
+    if (quiet) rolled = 0;
+    // a gliding trackpad only ever fades; a real new push is strong, or stronger than the last
+    const fresh = quiet || turnedAt < 0 || (now - turnedAt > 1100 && (Math.abs(d) >= 80 || Math.abs(d) > lastD * 1.6 + 6));
+    lastD = Math.abs(d);
+    if (fresh) waiting = false;
+    if (busy() || hold || waiting) return;
+    rolled += d;
+    if (Math.abs(rolled) < 24) return;
+    go(goal + Math.sign(rolled));
+    rolled = 0;
+    turnedAt = now;
+    waiting = true;
+  }, { signal, passive: true });
+  $("next").addEventListener("click", () => { if (!busy()) go(goal + 1); }, o);
   addEventListener("keydown", (e) => {
-    if (phase !== "open" || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (phase !== "open" || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     const el = e.target as HTMLElement;
     if (/^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test(el.tagName) && e.key === " ") return;
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
     const d = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, " ": e.shiftKey ? -1 : 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
     if (!d) return;
     e.preventDefault();
-    go((travel?.isActive() ? goal : shown) + d);
+    if (!busy()) go(goal + d);
   }, o);
 
   // ---- frames -------------------------------------------------------------
   let motes: Mote[] = [];
   function drawMotes(dt: number) {
-    const cap = reduced || phase === "open" ? 0 : vw < 700 ? 44 : 80;
+    const cap = reduced || lite || phase === "open" ? 0 : vw < 700 ? 44 : 80;
     if (motes.length < cap && Math.random() < (phase === "opening" ? 0.4 : 0.06)) {
       motes.push({
         x: bx + W * Math.random(), y: bookY() + (s.lid > 0.1 && s.lid < 1 ? h0 * 0.25 * Math.random() : h0 * (0.1 + Math.random())), vx: (Math.random() - 0.5) * 18,
@@ -338,8 +391,8 @@ export async function createPotha(
     aim(0.5 + e.gamma / 50, 0.5 + (e.beta - 45) / 60);
   }, o);
   const glintCanvas = document.createElement("canvas");
-  glintCanvas.width = sealGlint.width;
-  glintCanvas.height = sealGlint.height;
+  glintCanvas.width = sealGlint?.width ?? 1;
+  glintCanvas.height = sealGlint?.height ?? 1;
   const gx = glintCanvas.getContext("2d")!;
   function shine() {
     const w = glintCanvas.width, h = glintCanvas.height;
@@ -353,7 +406,7 @@ export async function createPotha(
     gx.fillStyle = g;
     gx.fillRect(0, 0, w, h);
     gx.globalCompositeOperation = "destination-in";
-    gx.drawImage(sealGlint, 0, 0);
+    gx.drawImage(sealGlint!, 0, 0);
   }
   function light(dt: number) {
     if (reduced) return;
@@ -371,11 +424,24 @@ export async function createPotha(
     cloth.style.transform = `translate3d(${((0.5 - lamp.x) * 14).toFixed(2)}px,${((0.5 - lamp.y) * 10).toFixed(2)}px,0)`;
   }
 
+  // If this phone cannot keep up, give up the ornaments and keep the turning of the leaves.
+  let lite = false, slow = 0;
+  function pace(ms: number) {
+    if (lite || document.hidden || ms > 1500) return;
+    slow = Math.max(0, slow + (ms > 45 ? 2 : ms > 30 ? 1 : -1));
+    if (slow < 60) return;
+    lite = true;
+    turning.count = 4;
+    motes = [];
+    root.toggleAttribute("data-lite", true);
+  }
+
   let clock = 0, acc = 0, overlay = true, nudge = 3.5, leanNow = 0;
   function frame(_t: number, ms: number) {
     const dt = Math.min(ms / 1000, 0.05);
     clock += dt;
-    light(dt);
+    pace(ms);
+    if (!lite) light(dt);
     if (phase !== "open" || overlay) {
       const y = bookY();
       // the closed book leans a little towards the light; the cords share the same plane
@@ -392,6 +458,8 @@ export async function createPotha(
       const a = LID_OPEN * s.lid;
       lid.style.transform = `rotateX(${a.toFixed(3)}deg)`;
       (lid.parentElement as HTMLElement).style.zIndex = a < 88 ? "4" : "1";
+      (lid.children[0] as HTMLElement).style.visibility = a > 95 ? "hidden" : "visible";
+      (lid.children[1] as HTMLElement).style.visibility = a < 80 ? "hidden" : "visible";
       lid.style.setProperty("--dim", String(0.55 * Math.sin(clamp(a / 90) * Math.PI * 0.5) ** 3));
       lid.style.setProperty("--dim2", String(0.55 * clamp((LID_OPEN + 4 - a) / 30)));
       shade.style.opacity = String(clamp(1 - s.lid * 1.05) * 0.9);
@@ -468,7 +536,7 @@ export async function createPotha(
       ctx.rotate((s.sealR * Math.PI) / 180);
       ctx.scale(s.sealS, s.sealS);
       ctx.drawImage(sealSp.c, -sealSp.w / 2, -sealSp.h / 2, sealSp.w, sealSp.h);
-      if (!reduced) {
+      if (!reduced && !lite && sealGlint) {
         shine();
         const w = W * 0.298, h = (w * sealImg.height) / sealImg.width;
         ctx.globalCompositeOperation = "lighter";
@@ -485,6 +553,8 @@ export async function createPotha(
     } else if (phase === "open" && !motes.length) {
       overlay = false;
       canvas.style.display = "none";
+      // hand the memory back: phones close pages that keep too much
+      for (const c of [canvas, glintCanvas, sealSp.c, tasSp.c]) c.width = c.height = 0;
     }
   }
 
@@ -498,7 +568,7 @@ export async function createPotha(
     if (innerWidth === lw && (typing || (phase === "open" && vw < 700 && Math.abs(innerHeight - lh) < 160))) return;
     lw = innerWidth; lh = innerHeight;
     measure();
-    if (phase === "open") { book.style.transform = `translate3d(0,${openY}px,0)`; ScrollTrigger.refresh(); show(); }
+    if (phase === "open") { book.style.transform = `translate3d(0,${openY}px,0)`; show(); }
   }, o);
   gsap.ticker.add(frame);
   cb.onReady();
@@ -509,7 +579,7 @@ export async function createPotha(
     destroy() {
       gsap.ticker.remove(frame);
       gsap.killTweensOf(s);
-      st?.kill();
+      travel?.kill();
       foldRoot?.remove();
       turning.root.remove();
     },
