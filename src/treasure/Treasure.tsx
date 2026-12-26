@@ -357,6 +357,10 @@ export function Treasure() {
             <blockquote>{x.quote}</blockquote>
             <p className="tr-end-names">{t.bride} {lang === "si" ? "සහ" : "&"} {t.groom}</p>
             <p>{x.thanks}</p>
+            <p className="tr-credit" lang="en">
+              Want a beautiful wedding website like this? Create yours with{" "}
+              <a href="https://wa.me/94707819074" target="_blank" rel="noreferrer">invitemint</a>
+            </p>
           </footer>
         </div>
       </main>
