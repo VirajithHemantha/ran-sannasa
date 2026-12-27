@@ -163,9 +163,9 @@ export function createWorld(root: HTMLElement, on: Events): World {
       const w = STATION.w * k, b = H * 0.6; for (const x of [p.x, p.x + w]) quad("deck", x - H / 2, H / 2 - 7, H, 14, { rot: Math.PI / 2, uv: [0, 0.02, 1, 0.14] });
       quad("bough-l", -b * 0.05, -b * 0.06, b, b * 1.28); quad("bough-r", W - b * 0.86, -b * 0.06, b * 0.89, b * 1.28);
     }
-    ([["geara", 442, 1004, 43, 1], ["gearb", 490, 1023, 31, -1.35], ["gearc", 545, 980, 36, 1.2]] as const).forEach(([n, x, y, r, d]) =>
-      film.gear && quad(n, p.x + (x - r) * k, p.y + (y - r) * k, 2 * r * k, 2 * r * k, { rot: film.gear * d }));
-    if (film.glow) mid("glow", p.x + 490 * k, p.y + 795 * k, 330 * k, { alpha: film.glow * 0.55 });
+    ([["geara", 453, 1017.8, 56.3, 1], ["gearc", 552.5, 988.3, 43.9, 1.28], ["gearb", 496.2, 1026.9, 43.2, -1.3]] as const).forEach(([n, x, y, r, d]) =>
+      quad(n, p.x + (x - r) * k, p.y + (y - r) * k, 2 * r * k, 2 * r * k, { rot: film.gear * d }));
+    if (film.glow) mid("glow", p.x + 470 * k, p.y + 792 * k, 330 * k, { alpha: film.glow * 0.55 });
     g!.dust(false, 50, 0.9, 0);
   };
   /** Behind the gates: the wedding train, waiting in steam and early light. */
@@ -174,10 +174,10 @@ export function createWorld(root: HTMLElement, on: Events): World {
     quad("sky", -W * 0.05, -H * 0.1, W * 1.1, Math.max(H * 0.95, W * 1.1 * 1.78), {});
     range(H * (wide ? 0.12 : 0.27), H * (wide ? 0.62 : 0.4), W * 0.3 + r * W * 0.06, { haze: [1, 0.86, 0.8], hazeAmt: 0.12 });
     // the marble platform of the station runs on beneath the rails
-    const fh = H * (wide ? 0.42 : 0.44); quad("station", -W * 0.02, H - fh, W * 1.04, fh, { uv: wide ? [0.24, 0.765, 0.76, 0.235] : [0, 0.72, 1, 0.28], edge: [0, 0.26, 0, 0], mul: [1, 0.96, 0.94] });
+    const fh = H * (wide ? 0.42 : 0.44); quad("station", -W * 0.02, H - fh, W * 1.04, fh, { uv: wide ? [0.29, 0.765, 0.38, 0.1] : [0.3, 0.765, 0.35, 0.165], edge: [0, 0.26, 0, 0], mul: [1, 0.96, 0.94] });
     const x = (wide ? -W * 0.1 : -W * 0.86) + r * W * (wide ? 0.09 : 0.2), y = H * (wide ? 0.95 : 0.8) - h + r * w * 0.012;
     bed(wide ? 0.8 : 0.72, wide ? W * 0.5 : W * 0.95, 3, 0.8);
-    quad("express", x, y, w, h, { lamps: 1.5 });
+    quad("express", x, y, w, h, { lamps: 1.5, edge: [0, 0, 0, 0.07] });
     bed(wide ? 0.98 : 0.835, wide ? W * 0.42 : W * 0.8, 7, 0.75 + 0.25 * r);
     if (r > 0) bed(wide ? 0.88 : 0.77, wide ? W * 0.3 : W * 0.55, 12, step(0, 0.3, r) * 0.6);
     const b = wide ? H * 0.62 : W * 0.62; quad("bough-l", -b * 0.04, -b * 0.05, b, b * 1.28); quad("bough-r", W - b * 0.86, -b * 0.05, b * 0.89, b * 1.28);
@@ -366,8 +366,9 @@ export function createWorld(root: HTMLElement, on: Events): World {
   };
   const SCENES = [hero, carriage, tracks, clock, line, arrival, counter, forever];
 
-  const sharpest = Math.min(devicePixelRatio || 1, 2.5), softest = Math.min(sharpest, 1.6);
-  let scale = sharpest, last = 0, slow = 0, frames = 0, now = -1;
+  const sharpest = clamp(devicePixelRatio || 1, 1.5, 2.5), finest = clamp(devicePixelRatio || 1, 1.5, 3), // the ticket scene stands still, so it is drawn at full fineness
+     softest = Math.min(sharpest, 1.6);
+  let scale = finest, last = 0, slow = 0, frames = 0, now = -1;
   const shown = new Map<number, number>();
   const seen = (i: number, dt: number) => { const v = clamp((shown.get(i) ?? 0) + (NEEDS[i].every((n) => g!.has(n)) ? (calm ? 1 : dt * 1.4) : -1)); if (v < 1) dirty = true; shown.set(i, v); return v; };
   const frame = (ms: number) => {
@@ -387,7 +388,7 @@ export function createWorld(root: HTMLElement, on: Events): World {
     if (!calm) {
       g.t += dt;
       // a phone that cannot keep up draws fewer pixels, never so few that the paintings blur
-      if (frames++ > 30 && dt < 0.06) { slow = slow * 0.96 + dt * 0.04; if (slow > 0.027 && scale > softest) { scale = Math.max(softest, scale * 0.85); slow = 0.016; frames = 0; g.resize(scale); } }
+      if (opened && frames++ > 30 && dt < 0.06) { slow = slow * 0.96 + dt * 0.04; if (slow > 0.027 && scale > softest) { scale = Math.max(softest, scale * 0.85); slow = 0.016; frames = 0; g.resize(scale); } }
     }
     // live words never ride in on a hard edge: each stage appears after the steam and leaves before it
     if (opened) stages.forEach((el, i) => {
@@ -418,7 +419,7 @@ export function createWorld(root: HTMLElement, on: Events): World {
   const spot = () => {
     const p = hang.station(), tw = Math.min(wide ? H * 0.42 : W * 0.76, 400), th = (tw * 605) / 1400;
     const top = Math.max(p.y + 1262 * p.k, H * 0.7);
-    return { tw, th, x: W / 2, y: Math.min(top + th * 0.5, innerHeight - th * 0.5 - 62), sx: p.x + 490 * p.k, sy: p.y + 806 * p.k, sw: (206 * p.k) / tw, k: p.k };
+    return { tw, th, x: W / 2, y: Math.min(top + th * 0.5, innerHeight - th * 0.5 - 62), sx: p.x + 481 * p.k, sy: p.y + 811 * p.k, sw: (180 * p.k) / tw, k: p.k };
   };
   function rest() {
     const s = spot(); gsap.set(ticket, { width: s.tw, x: s.x - s.tw / 2, y: s.y - s.th / 2, scale: 1, rotation: 0 });
@@ -448,7 +449,7 @@ export function createWorld(root: HTMLElement, on: Events): World {
     if (begun || dead || root.dataset.phase === "loading") return;
     begun = true; hold = null; on.boarding(); plan(0);
     const names = $$(".rw-hero .rw-name"), rests = $$(".rw-hero [data-in]");
-    const open = () => { if (dead) return; opened = true; show = null; on.opened(); };
+    const open = () => { if (dead) return; opened = true; show = null; if (scale > sharpest) { scale = sharpest; g?.resize(scale); } on.opened(); };
     ctx.add(() => {
       if (calm || !g) { Object.assign(film, { place: 2, hero: 1 }); dirty = true; gsap.set(".rw-gatehouse", { autoAlpha: 0 }); open(); return; }
       const s = spot(), left = s.sx - s.tw / 2, lip = s.sy - s.th / 2 + (s.th * s.sw) / 2 + 2;
@@ -475,6 +476,7 @@ export function createWorld(root: HTMLElement, on: Events): World {
         .fromTo(".rw-arch", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 6.1)
         .to(".rw-leaf.is-l", { rotationY: 104, duration: 2.5, ease: "power2.inOut" }, 7.1)
         .to(".rw-leaf.is-r", { rotationY: -104, duration: 2.5, ease: "power2.inOut" }, 7.1)
+        .to(".rw-fence", { scale: wide ? 2.1 : 1.25, duration: 3.2, ease: "power1.in" }, 7.9) // and we walk through
         .to(film, { roll: 1, duration: 4, ease: "power1.in" }, 8.4)
         .to(".rw-gates", { opacity: 0, duration: 0.8 }, 10.4)
         .to(film, { veil: 0.5, duration: 1.1, ease: "sine.in" }, 10.2)

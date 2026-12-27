@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { TEXT as SHARED, WEDDING as w, type Lang } from "../wedding";
 import { saveReply } from "../treasure/save";
@@ -79,34 +79,18 @@ function Dial() {
   );
 }
 
-/** A leaf of the station gates in wrought gold; it is as many bars wide as the screen asks for. */
-function Leaf({ side, wide }: { side: "l" | "r"; wide: number }) {
-  const n = Math.max(3, Math.round(wide / 34)), gap = (wide - 20) / n, bars = Array.from({ length: n - 1 }, (_, i) => 10 + gap * (i + 1));
-  const arc = (x: number) => 34 + 74 * (1 - Math.sin((x / wide) * (Math.PI / 2))); // the two leaves meet in one rising arch
-  const top = `M10 556V${arc(0)}C${wide * 0.3} ${arc(wide * 0.2) - 2} ${wide * 0.6} ${arc(wide)} ${wide - 8} ${arc(wide)}V556Z`;
-  const scroll = (x: number, y: number, k: number, f = 1) => `translate(${x} ${y}) scale(${k * f} ${k})`;
-  const S = "M0 30C-16 30-26 18-24 4C-22-9-6-13-1-3C2 5-6 11-11 6M0 30C16 30 26 18 24 4C22-9 6-13 1-3C-2 5 6 11 11 6M0 30V44";
-  const metal = (
-    <>
-      <path d={top} strokeWidth="9" />
-      <path d={`M10 176H${wide - 8}M10 208H${wide - 8}M10 396H${wide - 8}M10 424H${wide - 8}`} strokeWidth="5" />
-      {bars.map((x) => <path key={x} d={`M${x} ${arc(x) - 26}V556`} strokeWidth="4.500" />)}
-      {[10, ...bars].map((x) => <path key={x} d={S} transform={scroll(x + gap / 2, 292, gap / 58)} strokeWidth="5" />)}
-      {[10, ...bars].map((x) => <path key={x} d={S} transform={`${scroll(x + gap / 2, 330, gap / 58)} scale(1 -1)`} strokeWidth="5" />)}
-      {[10, ...bars].map((x) => <circle key={x} cx={x + gap / 2} cy="192" r={Math.min(10, gap / 4)} strokeWidth="3.500" />)}
-      {[10, ...bars].map((x) => <circle key={x} cx={x + gap / 2} cy="410" r={Math.min(8, gap / 5)} strokeWidth="3" />)}
-      {[10, ...bars].map((x) => <path key={x} d={S} transform={scroll(x + gap / 2, 484, gap / 54)} strokeWidth="5" />)}
-    </>
-  );
+/** The golden station gates. The middle pair opens; on a wide screen more pairs stand shut on either side. */
+function Gates() {
   return (
-    <svg className={`rw-leaf is-${side}`} viewBox={`0 0 ${wide} 560`} preserveAspectRatio="none" aria-hidden="true">
-      <g transform={side === "r" ? `matrix(-1 0 0 1 ${wide} 0)` : undefined}>
-      <g fill="none" stroke="#4d2a07" transform="translate(1.500 2.500)">{metal}</g>
-      <g fill="none" stroke="#c18a2e">{metal}</g>
-      <g fill="none" stroke="#fff0b8" className="hi" transform="translate(-.9 -1.100)">{metal}</g>
-      {bars.map((x) => <path key={x} d={`M${x} ${arc(x) - 54}C${x + 8} ${arc(x) - 38} ${x + 6} ${arc(x) - 32} ${x} ${arc(x) - 24}C${x - 6} ${arc(x) - 32} ${x - 8} ${arc(x) - 38} ${x} ${arc(x) - 54}Z`} fill="#ecc05c" stroke="#7a4a10" />)}
-      </g>
-    </svg>
+    <div className="rw-fence">
+      {[-2, -1, 1, 2].map((i) => (
+        <div key={i} className="rw-pair-shut" style={{ "--i": i } as CSSProperties}>
+          <img src="/railway/gate-l.webp" alt="" /><img src="/railway/gate-r.webp" alt="" />
+        </div>
+      ))}
+      {[-3, -1, 1, 3].map((i) => <img key={i} className="rw-post" style={{ "--i": i / 2 } as CSSProperties} src="/railway/gate-post.webp" alt="" />)}
+      <img className="rw-leaf is-l" src="/railway/gate-l.webp" alt="" /><img className="rw-leaf is-r" src="/railway/gate-r.webp" alt="" />
+    </div>
   );
 }
 
@@ -239,7 +223,6 @@ export function Railway() {
   const root = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const world = useRef<World | null>(null);
-  const leaf = useMemo(() => Math.max(118, (560 * innerWidth) / 2 / (innerHeight * 0.86)), []);
 
   const play = () => audio.current?.play().then(() => setPlaying(true)).catch(() => {});
 
@@ -308,7 +291,7 @@ export function Railway() {
         {/* the station the journey starts from; the engine moves it, so it stays mounted */}
         <div className="rw-gatehouse" hidden={phase === "open"}>
           <div className="rw-gates" aria-hidden="true">
-            <Leaf side="l" wide={leaf} /><Leaf side="r" wide={leaf} />
+            <Gates />
             <div className="rw-arch"><span>{x.title}</span></div>
           </div>
           <div className="rw-tray">
