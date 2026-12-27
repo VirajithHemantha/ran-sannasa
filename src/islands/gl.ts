@@ -133,7 +133,7 @@ void main(){ float d=.35+s.z*.65; vec2 q; k=s.w;
   a*=smoothstep(0.,.06,q.y)*smoothstep(1.,.94,q.y);
   q=q*1.1-.05; gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0,1); }`;
 const DUST_F = `#version 300 es
-precision mediump float; in float a,k,r; out vec4 o; uniform float petals, alpha;
+precision highp float; in float a,k,r; out vec4 o; uniform float petals, alpha;
 void main(){ vec2 q=gl_PointCoord*2.-1.;
   if(petals<.5){ float d=dot(q,q); if(d>1.) discard; float g=exp(-d*7.)+.35*exp(-d*2.2)*(1.-d);
     o=vec4(vec3(1.,.83,.46)*g,g*.15)*a*alpha; return; }

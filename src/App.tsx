@@ -6,6 +6,7 @@ import { lazyPage, Resilient } from "./Resilient";
 const Sannasa = lazyPage(() => import("./Sannasa").then((m) => ({ default: m.Sannasa })));
 const Potha = lazyPage(() => import("./potha/Potha").then((m) => ({ default: m.Potha })));
 const Islands = lazyPage(() => import("./islands/Islands").then((m) => ({ default: m.Islands })));
+const Railway = lazyPage(() => import("./railway/Railway").then((m) => ({ default: m.Railway })));
 const Treasure = lazyPage(() => import("./treasure/Treasure").then((m) => ({ default: m.Treasure })));
 
 export default function App() {
@@ -24,6 +25,9 @@ export default function App() {
         {/* the floating islands edition */}
         <Route path="/3" element={<Islands />} />
         <Route path="/3/admin" element={<Admin base="/3" />} />
+        {/* the railway to forever edition */}
+        <Route path="/4" element={<Railway />} />
+        <Route path="/4/admin" element={<Admin base="/4" />} />
       </Routes>
     </Suspense>
     </Resilient>
