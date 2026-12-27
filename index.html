@@ -14,9 +14,12 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+Upright:wght@500;600&family=Cinzel:wght@500;600&family=Gilda+Display&family=Imperial+Script&family=Maname&family=Pinyon+Script&display=swap"></noscript>
   <script>
     // the storybook at /5 asks for its cover before the code has even arrived
-    if (/^\/5\/?$/.test(location.pathname)) [["tome-lid.webp", "image"], ["tome-base.webp", "image"], ["fonts/pinyon.woff2", "font"], ["fonts/infant.woff2", "font"]].forEach(function (f) {
+    if (/^\/5\/?$/.test(location.pathname)) {
+    var code = "__BOOK_FILES__"; // filled in by vite.config.ts when building
+    if (typeof code !== "string") code.forEach(function (f) { var l = document.createElement("link"), css = /css$/.test(f); l.rel = css ? "preload" : "modulepreload"; if (css) l.as = "style"; l.crossOrigin = ""; l.href = "/" + f; document.head.appendChild(l); });
+    [["tome-lid.webp", "image"], ["tome-base.webp", "image"], ["fonts/pinyon.woff2", "font"], ["fonts/infant.woff2", "font"]].forEach(function (f) {
       var l = document.createElement("link"); l.rel = "preload"; l.as = f[1]; l.href = "/book/" + f[0]; if (f[1] === "font") { l.type = "font/woff2"; l.crossOrigin = ""; } document.head.appendChild(l);
-    });
+    }); }
   </script>
   <link rel="icon" type="image/png" href="/favicon.png" />
 </head>

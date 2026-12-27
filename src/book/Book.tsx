@@ -61,7 +61,7 @@ export function Book() {
     const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'), was = theme?.content; if (theme) theme.content = "#cdaa78";
     const mq = matchMedia("(prefers-reduced-motion: reduce)"), f = () => setCalm(mq.matches); mq.addEventListener("change", f);
     let off = false; const get = (n: string) => new Promise<void>((ok) => { const i = new Image(); i.onload = () => { i.decode?.().then(() => ok(), () => ok()); }; i.onerror = () => ok(); i.src = `/book/${n}.webp`; });
-    const need = Promise.all(["tome-lid", "tome-base"].map(get)), type = Promise.race([Promise.allSettled(["20px 'Bk Script'", "600 20px 'Bk Serif'", "italic 600 20px 'Bk Serif'"].map((f) => document.fonts.load(f))), new Promise<void>((ok) => setTimeout(ok, 3500))]);
+    const need = Promise.all(["tome-lid", "tome-base"].map(get)), type = Promise.race([Promise.allSettled(["20px 'Bk Script'"].map((f) => document.fonts.load(f))), new Promise<void>((ok) => setTimeout(ok, 1500))]);
     Promise.all([need, type]).then(() => { if (!off) setPhase("closed"); });
     return () => { off = true; html.classList.remove("bk-page"); document.title = title; if (theme && was) theme.content = was; mq.removeEventListener("change", f); };
   }, []);
