@@ -6,6 +6,7 @@ import { lazyPage, Resilient } from "./Resilient";
 const Sannasa = lazyPage(() => import("./Sannasa").then((m) => ({ default: m.Sannasa })));
 const Potha = lazyPage(() => import("./potha/Potha").then((m) => ({ default: m.Potha })));
 const Islands = lazyPage(() => import("./islands/Islands").then((m) => ({ default: m.Islands })));
+const Book = lazyPage(() => import("./book/Book").then((m) => ({ default: m.Book })));
 const Railway = lazyPage(() => import("./railway/Railway").then((m) => ({ default: m.Railway })));
 const Treasure = lazyPage(() => import("./treasure/Treasure").then((m) => ({ default: m.Treasure })));
 
@@ -28,6 +29,9 @@ export default function App() {
         {/* the railway to forever edition */}
         <Route path="/4" element={<Railway />} />
         <Route path="/4/admin" element={<Admin base="/4" />} />
+        {/* the book of divine love, a living storybook */}
+        <Route path="/5" element={<Book />} />
+        <Route path="/5/admin" element={<Admin base="/5" />} />
       </Routes>
     </Suspense>
     </Resilient>
