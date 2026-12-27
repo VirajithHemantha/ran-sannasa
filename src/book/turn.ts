@@ -61,7 +61,7 @@ export function createTurner(book: HTMLElement, o: {
     const pops = [...A.querySelectorAll<HTMLElement>("[data-pop]")].filter((p) => p.offsetParent !== null);
     const late = { amount: 0.18, from: "end" as const }, fold = gsap.timeline({ paused: true }).to(pops, { rotationX: 90, transformOrigin: "50% 100%", duration: 0.5, stagger: late, ease: "power2.in" }, 0).to(pops, { opacity: 0, duration: 0.14, stagger: late }, 0.36);
     const birds = gsap.to([...A.querySelectorAll<HTMLElement>(".bk-dove, .bk-pen, .bk-portal")], { opacity: 0, duration: 0.4, paused: true });
-    const leaf = makeLeaf(book, box, one ? low : half(low, "b"), one ? null : half(high, "a"), one ? 12 : 14), cast = el("bk-cast", book);
+    const leaf = makeLeaf(book, box, one ? low : half(low, "b"), one ? null : half(high, "a"), one ? 9 : 12), cast = el("bk-cast", book);
     leaf.root.style.visibility = "hidden"; let up = false;
     const set = (p: number) => {
       run!.p = p; fold.progress(clamp(p / 0.24)); birds.progress(clamp(p / 0.2));

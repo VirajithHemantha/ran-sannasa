@@ -10,13 +10,26 @@ import { createTurner, type Turner } from "./turn";
 import "./book.css";
 
 const SHEETS = [Verse, Hearts, Letter, Pair, ...Tales, Album, Clock, Journey, Matrimony, Road, Reception, Guestbook, Ever];
-const FONTS = "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Petit+Formal+Script&display=swap";
 const single = () => matchMedia("(max-aspect-ratio: 1/1)").matches;
 /** Where the page lies in the picture of the closed book. */
-const QUAD = { x: 0.145, y: 0.0166, w: 0.789, h: 0.826 };
+const QUAD = { x: 0.145, y: 0.022, w: 0.825, h: 0.845 };
 
 /** How small the closed book waits, before the touch brings it to full size. */
 const REST = 0.72;
+
+/** Gold stars and lily petals rise out of the book as the cover lifts. */
+function burst(host: HTMLElement, from: DOMRect) {
+  const box = document.createElement("div"); box.className = "bk-burst"; box.setAttribute("aria-hidden", "true"); host.append(box);
+  const reach = Math.max(innerWidth, innerHeight), rnd = gsap.utils.random;
+  for (let i = 0; i < 46; i++) {
+    const petal = i % 4 === 0, n = document.createElement(petal ? "img" : "i"), size = petal ? rnd(18, 34) : rnd(9, 30), a = rnd(-Math.PI * 0.98, -Math.PI * 0.02), d = reach * rnd(0.2, 0.55), at = rnd(0, 0.9);
+    if (petal) (n as HTMLImageElement).src = `/book/petal${1 + ((i / 4) % 4)}.webp`; n.style.width = `${size}px`; if (!petal) n.style.height = `${size}px`; box.append(n);
+    const x = from.left + from.width * rnd(0.3, 0.85), y = from.top + from.height * rnd(0.25, 0.7), t = rnd(1.7, 2.9);
+    gsap.set(n, { x, y, scale: 0, rotation: rnd(0, 180) });
+    gsap.timeline({ delay: at }).to(n, { opacity: 1, scale: 1, duration: 0.3 }, 0).to(n, { x: x + Math.cos(a) * d, duration: t, ease: "power2.out" }, 0).to(n, { y: y + Math.sin(a) * d, duration: t * 0.55, ease: "power2.out" }, 0).to(n, { y: `+=${reach * rnd(0.1, 0.24)}`, duration: t * 0.6, ease: "sine.in" }, t * 0.55).to(n, { rotation: `+=${rnd(-260, 260)}`, duration: t * 1.15, ease: "none" }, 0).to(n, { opacity: 0, scale: petal ? 0.8 : 0, duration: 0.6 }, t * 1.15 - 0.6);
+  }
+  gsap.delayedCall(4.6, () => box.remove());
+}
 
 function Gallery({ at, onClose }: { at: number; onClose: () => void }) {
   const [i, setI] = useState(at), dlg = useRef<HTMLDialogElement>(null), img = useRef<HTMLImageElement>(null), x0 = useRef<number | null>(null);
@@ -38,7 +51,7 @@ function Gallery({ at, onClose }: { at: number; onClose: () => void }) {
 
 export function Book() {
   const [params] = useSearchParams(), guest = (params.get("to") || "").trim().slice(0, 60);
-  const [phase, setPhase] = useState<"loading" | "closed" | "opening" | "open" | "closing">("loading"), [cur, setCur] = useState(-1), [seen, setSeen] = useState<Set<number>>(() => new Set([0]));
+  const [phase, setPhase] = useState<"loading" | "closed" | "opening" | "open" | "closing">("loading"), [cur, setCur] = useState(-1), [seen, setSeen] = useState<Set<number>>(() => new Set());
   const [read, setRead] = useState(false), [list, setList] = useState(false), [photo, setPhoto] = useState<number | null>(null), [music, setMusic] = useState(false), [calm, setCalm] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const root = useRef<HTMLDivElement>(null), book = useRef<HTMLDivElement>(null), tome = useRef<HTMLDivElement>(null), turner = useRef<Turner | null>(null), song = useRef<HTMLAudioElement>(null), dust = useRef<HTMLCanvasElement>(null);
   const live = useRef({ phase, calm, busy: false }); live.current.phase = phase; live.current.calm = calm;
@@ -46,14 +59,16 @@ export function Book() {
   useEffect(() => {
     const html = document.documentElement, title = document.title; html.classList.add("bk-page"); document.title = `${w.bride} & ${w.groom} | The Book of Divine Love`;
     const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'), was = theme?.content; if (theme) theme.content = "#cdaa78";
-    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = FONTS; document.head.append(l);
     const mq = matchMedia("(prefers-reduced-motion: reduce)"), f = () => setCalm(mq.matches); mq.addEventListener("change", f);
     let off = false; const get = (n: string) => new Promise<void>((ok) => { const i = new Image(); i.onload = () => { i.decode?.().then(() => ok(), () => ok()); }; i.onerror = () => ok(); i.src = `/book/${n}.webp`; });
-    const need = Promise.all([`cover-${single() ? "t" : "m"}`, `base-${single() ? "t" : "m"}`, "page", "s-nave-b"].map(get)), type = Promise.race([new Promise<void>((ok) => { l.onload = () => { Promise.all([document.fonts.load("20px 'Petit Formal Script'"), document.fonts.load("500 20px 'EB Garamond'")]).then(() => ok(), () => ok()); }; l.onerror = () => ok(); }), new Promise<void>((ok) => setTimeout(ok, 3500))]);
+    const need = Promise.all(["tome-lid", "tome-base"].map(get)), type = Promise.race([Promise.allSettled(["20px 'Bk Script'", "600 20px 'Bk Serif'", "italic 600 20px 'Bk Serif'"].map((f) => document.fonts.load(f))), new Promise<void>((ok) => setTimeout(ok, 3500))]);
     Promise.all([need, type]).then(() => { if (!off) setPhase("closed"); });
-    return () => { off = true; html.classList.remove("bk-page"); document.title = title; if (theme && was) theme.content = was; l.remove(); mq.removeEventListener("change", f); };
+    return () => { off = true; html.classList.remove("bk-page"); document.title = title; if (theme && was) theme.content = was; mq.removeEventListener("change", f); };
   }, []);
-  useEffect(() => { if (!calm && dust.current) return air(dust.current); }, [calm]);
+  const ready = phase !== "loading";
+  useEffect(() => { if (!calm && ready && dust.current) return air(dust.current); }, [calm, ready]);
+  // the closed book comes first on a slow line; its pages follow as soon as it stands there
+  useEffect(() => { if (ready) setSeen((s) => new Set(s).add(0)); }, [ready]);
 
   useLayoutEffect(() => {
     const b = book.current!; const t = turner.current = createTurner(b, {
@@ -64,12 +79,19 @@ export function Book() {
     t.settle(0); return () => t.end();
   }, []);
   // the neighbours are made ready while a spread is being read
-  useEffect(() => { if (cur < 0) return; const id = setTimeout(() => setSeen((s) => new Set([...s, Math.min(cur + 1, SHEETS.length - 1), Math.max(cur - 1, 0)])), 1200); return () => clearTimeout(id); }, [cur]);
+  useEffect(() => {
+    if (!ready) return;
+    const at = Math.max(cur, 0), last = SHEETS.length - 1, add = (...n: number[]) => setSeen((s) => new Set([...s, ...n.map((i) => Math.min(last, Math.max(0, i)))]));
+    const ids = [setTimeout(() => add(at + 1, at - 1), 700), setTimeout(() => add(at + 2), 2200),
+      // unpacked while the reader reads, so the turn itself never waits for a picture
+      ...[1500, 3200].map((t) => setTimeout(() => book.current?.querySelectorAll<HTMLImageElement>(`:scope > .bk-sheet:is([data-n="${at}"], [data-n="${at + 1}"]) img`).forEach((i) => { i.decode?.().catch(() => {}); }), t))];
+    return () => ids.forEach(clearTimeout);
+  }, [cur, ready]);
 
   /** The cover lifts, the book comes to meet the reader, and the real pages take over from the picture. */
   function opening() {
     const b = book.current!, tm = tome.current!, s = b.querySelector<HTMLElement>('.bk-sheet[data-v="all"]')!; // a second reading starts from an untouched book
-    gsap.set([b, tm, ...tm.children, ...tm.querySelectorAll(".bk-base"), ".bk-birds", ".bk-nave"], { clearProps: "transform,transformOrigin,clipPath,opacity,visibility" });
+    gsap.set([b, tm, ...tm.children, ".bk-birds", ".bk-nave"], { clearProps: "transform,transformOrigin,clipPath,opacity,visibility" });
     const T = { x: tm.offsetLeft, y: tm.offsetTop, w: tm.offsetWidth, h: tm.offsetHeight }, one = single(), W = b.offsetWidth, H = b.offsetHeight;
     const pw = one ? s.offsetWidth : s.offsetWidth / 2, px = s.offsetLeft + (one ? 0 : pw), py = s.offsetTop, qw = T.w * QUAD.w, qx = T.x + T.w * QUAD.x, qy = T.y + T.h * QUAD.y, k = qw / pw, z = 1 / k, zy = one ? z : s.offsetHeight / (T.h * QUAD.h);
     const q = (c: string) => tm.querySelectorAll(c), clip = `inset(${py}px ${W - px - pw}px ${Math.max(0, H - py - (T.h * QUAD.h) / k)}px ${px}px)`, wide = "inset(-60px -60px -60px -60px)";
@@ -89,9 +111,11 @@ export function Book() {
   }
   const play = () => song.current?.play().then(() => setMusic(true)).catch(() => {});
   function open() {
-    if (phase !== "closed") return; play(); turner.current!.settle(0); book.current!.style.setProperty("--read", "0");
+    if (phase !== "closed") return; flushSync(() => setSeen((s) => new Set(s).add(0))); play(); turner.current!.settle(0); book.current!.style.setProperty("--read", "0");
     const done = () => { gsap.set(book.current, { clearProps: "transform,clipPath" }); flushSync(() => { setPhase("open"); setCur(0); }); };
     if (calm) { done(); return; }
+    const tm = tome.current!, lift = getComputedStyle(tm).translate; tm.animate([{ translate: lift === "none" ? "0 0" : lift }, { translate: "0 0" }], { duration: 700, easing: "ease-out" });
+    gsap.delayedCall(1.35, () => { if (root.current) burst(root.current, tm.getBoundingClientRect()); });
     setPhase("opening"); opening().eventCallback("onComplete", done).play();
   }
   function close() {
@@ -137,15 +161,18 @@ export function Book() {
         <button type="button" onClick={() => go(turner.current!.cur + 1)} disabled={cur >= SHEETS.length - 1}>Next Page<ArrowRight aria-hidden="true" /></button>
       </nav>
 
+      <div className="bk-aura" aria-hidden="true" />
+      <p className="bk-crown" hidden={phase === "open"}><b>{w.bride} <em>&amp;</em> {w.groom}</b><span>{w.date}</span></p>
+
       <div ref={tome} className="bk-tome" hidden={phase === "open"}>
-        <picture><source media="(max-aspect-ratio: 1/1)" srcSet="/book/base-t.webp" /><img className="bk-base" src="/book/base-m.webp" alt="" draggable={false} /></picture>
+        <img className="bk-base" src="/book/tome-base.webp" alt="" draggable={false} />
         <span className="bk-mark" aria-hidden="true" />
-        <div className="bk-lid"><picture><source media="(max-aspect-ratio: 1/1)" srcSet="/book/cover-t.webp" /><img src="/book/cover-m.webp" alt="A closed ivory wedding book with a golden cross" draggable={false} /></picture><span className="bk-lining bk-paper" /><i className="bk-sweep" /></div>
+        <div className="bk-lid"><img src="/book/tome-lid.webp" alt="A closed ivory wedding book with a golden cross" draggable={false} /><span className="bk-lining bk-paper" /><i className="bk-sweep" /><i className="bk-glint" style={{ left: "53.5%", top: "14%" }} /><i className="bk-glint g2" style={{ left: "52%", top: "67%" }} /><i className="bk-glint g3" style={{ left: "57%", top: "54%" }} /><i className="bk-glint g4" style={{ left: "69%", top: "24%" }} /></div>
         <i className="bk-glow" />
         <button type="button" className="bk-open" onClick={open} aria-label="Touch to open our story" />
         <p className="bk-touch">{read ? "Open Our Story Again" : "Touch to Open Our Story"}</p>
       </div>
-      <div className="bk-birds" hidden={phase === "open" || calm} aria-hidden="true"><Dove n={1} /><Dove n={2} /></div>
+      <div className="bk-birds" hidden={phase === "open" || calm} aria-hidden="true">{ready && <><Dove n={1} /><Dove n={2} /></>}</div>
       {!calm && <canvas ref={dust} className="bk-dust" aria-hidden="true" />}
 
       <button type="button" className="bk-tag" onClick={() => setList(true)} hidden={phase === "loading" || phase === "closed"} aria-label="Chapters"><svg viewBox="0 0 20 28" aria-hidden="true"><path d="M8 0h4v8h8v4h-8v16H8V12H0V8h8z" /></svg></button>

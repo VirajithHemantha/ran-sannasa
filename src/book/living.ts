@@ -47,7 +47,7 @@ export function paint(cv: HTMLCanvasElement, name: string, focus: [number, numbe
     });
     const u = (n: string) => g.getUniformLocation(pr, n), U = { S: u("S"), O: u("O"), T: u("T"), t: u("t"), lit: u("lit") };
     g.uniform1i(u("I"), 0); g.uniform1i(u("M"), 1); g.uniform1f(u("lamp"), o.lamp ? 1 : 0); g.uniform1f(u("sun"), o.sun ?? 1);
-    const t0 = performance.now(), dpr = Math.min(devicePixelRatio || 1, 2.5); let w = 0, h = 0;
+    const t0 = performance.now(), dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.75 : 2); let w = 0, h = 0;
     const frame = (now: number) => {
       if (dead) return; raf = requestAnimationFrame(frame); if (document.hidden) return;
       const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return;

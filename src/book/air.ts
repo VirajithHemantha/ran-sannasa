@@ -7,7 +7,7 @@ export function air(cv: HTMLCanvasElement) {
   const petals = Array.from({ length: small ? 5 : 9 }, (_, i) => ({ x: R(), y: R(), w: 11 + R() * 13, v: 0.022 + R() * 0.022, s: R() * 9, m: pics[i % 4] }));
   const glow = document.createElement("canvas"); glow.width = glow.height = 32; const g = glow.getContext("2d")!, q = g.createRadialGradient(16, 16, 0, 16, 16, 16);
   q.addColorStop(0, "rgba(255,244,205,1)"); q.addColorStop(0.25, "rgba(255,214,120,.75)"); q.addColorStop(1, "rgba(240,180,70,0)"); g.fillStyle = q; g.fillRect(0, 0, 32, 32);
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  const size = () => { const d = Math.min(devicePixelRatio || 1, small ? 1.5 : 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
   size(); addEventListener("resize", size);
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(0.05, (now - last) / 1000), t = now / 1000; last = now; c.clearRect(0, 0, W, H);

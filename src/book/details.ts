@@ -1,20 +1,21 @@
 /**
  * Every wedding detail of the storybook edition lives here.
- * Anything in [square brackets] is still waiting for the real information.
+ * This is a template: names, parents, church, times and story are SAMPLE details. Replace them for each couple.
  */
 export const WEDDING = {
   bride: "Ama",
   groom: "Dewmin",
-  brideFull: "Ama [Surname]",
-  groomFull: "Dewmin [Surname]",
-  brideParents: ["[Bride's Father]", "[Bride's Mother]"],
-  groomParents: ["[Groom's Father]", "[Groom's Mother]"],
+  brideFull: "Ama Perera",
+  groomFull: "Dewmin Fernando",
+  brideParents: ["Mr. Nimal Perera", "Mrs. Kumari Perera"],
+  groomParents: ["Mr. Ruwan Fernando", "Mrs. Shiromi Fernando"],
   /** The moment the countdown runs to, in Sri Lanka time (Asia/Colombo, +05:30). */
   start: "2027-05-15T10:52:00+05:30",
   date: "Saturday, 15 May 2027",
-  church: { name: "[Church Name]", time: "[Ceremony Time]", address: "[Church Address]", map: "" },
+  church: { name: "St. Mary's Church", time: "10.52 AM", address: "Lauries Road, Bambalapitiya, Colombo 04",
+    map: "https://www.google.com/maps/dir/?api=1&destination=St+Marys+Church+Bambalapitiya+Colombo" },
   reception: {
-    name: "The Kingsbury", room: "[Ballroom Name]", date: "Saturday, 15 May 2027", time: "[Reception Time]",
+    name: "The Kingsbury", room: "Grand Ballroom", date: "Saturday, 15 May 2027", time: "12.30 PM",
     address: "48 Janadhipathi Mawatha, Colombo 01",
     map: "https://www.google.com/maps/dir/?api=1&destination=The+Kingsbury+Hotel+Colombo",
   },
@@ -23,18 +24,18 @@ export const WEDDING = {
 
 /** `art` is one of the pieces in /public/book. */
 export const EVENTS = [
-  { art: "bells", time: "[Time]", title: "Arrival of Guests" },
-  { art: "altar", time: "[Time]", title: "Holy Matrimony" },
-  { art: "rings", time: "[Time]", title: "Exchange of Rings" },
-  { art: "cake", time: "[Time]", title: "Wedding Reception" },
-  { art: "dance", time: "[Time]", title: "First Dance" },
-  { art: "pair", time: "[Time]", title: "Farewell" },
+  { art: "bells", time: "10.00 AM", title: "Arrival of Guests" },
+  { art: "altar", time: "10.52 AM", title: "Holy Matrimony" },
+  { art: "rings", time: "11.30 AM", title: "Exchange of Rings" },
+  { art: "cake", time: "12.30 PM", title: "Wedding Reception" },
+  { art: "dance", time: "2.00 PM", title: "First Dance" },
+  { art: "pair", time: "4.00 PM", title: "Farewell" },
 ];
 
 export const STORY = [
-  { art: "meet", title: "The First Meeting", date: "[Month Year]", line: "[One line about the day you met]" },
-  { art: "lake", title: "Falling in Love", date: "[Month Year]", line: "[A memory you both treasure]" },
-  { art: "prop", title: "The Proposal", date: "[Month Year]", line: "[Where the question was asked]" },
+  { art: "meet", title: "The First Meeting", date: "March 2022", line: "One smile, and the world stood still" },
+  { art: "lake", title: "Falling in Love", date: "December 2023", line: "Long walks beside the quiet lake" },
+  { art: "prop", title: "The Proposal", date: "August 2026", line: "One question beneath a golden sky" },
   { art: "forever", title: "Our Forever", date: "15 May 2027", line: "Hand in hand, to the altar" },
 ];
 
@@ -47,7 +48,7 @@ export const PHOTOS = [
   { src: "/book/s-walk.webp", alt: "The couple walking into the sunset", focus: "60% 50%" },
 ];
 
-export const SONG = "/paulyudin-wedding-485932.mp3";
+export const SONG = "/book/song.mp3";
 
 export const CHAPTERS = [
   "Written by God", "Two Hearts, One Promise", "A Special Invitation", "Meet the Couple",
