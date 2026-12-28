@@ -1,3 +1,4 @@
+import { Credit } from "../Credit";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Blessing, Countdown, LangContext, Rsvp } from "../Invitation";
@@ -10,7 +11,10 @@ const EXTRA = {
   en: {
     front: ["Wedding", "Invitation"],
     untie: "Untie the golden cord to discover our invitation.",
-    next: "Turn to the next page",
+    venue: "ITC Ratnadipa",
+    city: "Colombo",
+    next: "Next page",
+    prev: "Previous page",
     loading: "Your invitation is on its way",
     thanks: "Your presence and your blessings are the greatest gift we could receive.",
     leaf: (i: number) => `Leaf ${i} of 8`,
@@ -18,12 +22,18 @@ const EXTRA = {
   si: {
     front: ["මංගල", "ආරාධනා"],
     untie: "අපගේ ආරාධනය කියවීමට රන් පොට ලිහන්න.",
-    next: "ඊළඟ පිටුව පෙරළන්න",
+    venue: "ITC Ratnadipa",
+    city: "කොළඹ",
+    next: "ඊළඟ පිටුව",
+    prev: "කලින් පිටුව",
     loading: "ඔබගේ ආරාධනය සූදානම් වෙමින් පවතී",
     thanks: "ඔබගේ පැමිණීමත් ආශීර්වාදයත් අපට ලැබෙන අගනාම තිළිණයයි.",
     leaf: (i: number) => `පිටුව ${i} / 8`,
   },
 };
+
+/** The venue of this edition, the hotel drawn on its leaf. */
+const DIRECTIONS = "https://www.google.com/maps/search/?api=1&query=ITC+Ratnadipa+Colombo";
 
 const Art = () => <><i className="l-top" /><i className="l-mid" /><i className="l-bot" /></>;
 
@@ -45,6 +55,7 @@ function savedLang(): Lang {
 export function Potha() {
   const [lang, setLang] = useState<Lang>(savedLang);
   const t = TEXT[lang];
+  const and = lang === "si" ? "සහ" : "&";
   const x = EXTRA[lang];
   const [params] = useSearchParams();
   const guest = params.get("to")?.trim() || "";
@@ -108,7 +119,7 @@ export function Potha() {
     if (playing) { audio.current?.pause(); setPlaying(false); } else play();
   };
 
-  const names = <><span>{t.bride}</span> <em>&amp;</em> <span>{t.groom}</span></>;
+  const names = <><span>{t.bride}</span> <em>{and}</em> <span>{t.groom}</span></>;
   const person = (emblem: "moon" | "sun", name: string, relation: string, parents: string[]) => (
     <div className="pp-person">
       <i className={`em-${emblem}`} aria-hidden="true" />
@@ -123,7 +134,7 @@ export function Potha() {
   return (
     <LangContext value={lang}>
       <div ref={root} className={`pp pp-${lang} ${ready ? "is-ready" : ""}`}>
-        <audio ref={audio} src="/paulyudin-wedding-485932.mp3" loop preload="none" />
+        <audio ref={audio} src="/songs/potha.mp3" loop preload="none" />
         <div className="pp-probe" data-p="probe" aria-hidden="true" />
         <div className="pp-cloth" data-p="cloth" aria-hidden="true"><i className="pp-ray" /><i className="pp-ray ray-b" /></div>
 
@@ -143,8 +154,7 @@ export function Potha() {
 
             <Leaf name="hero">
               <div className="pp-union" aria-hidden="true"><i className="em-sun" /><i className="em-moon" /></div>
-              <p className="pp-title" lang="si">මංගල ආරාධනා</p>
-              <p className="pp-soft">{t.together}</p>
+              <p className="pp-title" lang={lang}>{t.title}</p>
               <h1>{names}</h1>
               <p className="pp-date">{t.fullDate}</p>
             </Leaf>
@@ -158,12 +168,11 @@ export function Potha() {
 
             <Leaf name="couple">
               {person("moon", t.bride, t.daughter, t.brideParents)}
-              <p className="pp-amp" aria-hidden="true">&amp;</p>
+              <p className="pp-amp" aria-hidden="true">{and}</p>
               {person("sun", t.groom, t.son, t.groomParents)}
             </Leaf>
 
             <Leaf name="date">
-              {t.daySub && <p className="pp-sinhala" lang="si">{t.daySub}</p>}
               <h2>{t.dayTitle}</h2>
               <div className="pp-day"><span>{t.weekday}</span><b>{w.day}</b><span>{t.month}</span></div>
               <p className="pp-year">{w.year}</p>
@@ -177,7 +186,6 @@ export function Potha() {
                   <li key={e.title}>
                     <time>{e.time}</time>
                     <h3>{e.title}</h3>
-                    {e.sub && <p lang="si">{e.sub}</p>}
                   </li>
                 ))}
               </ol>
@@ -185,9 +193,9 @@ export function Potha() {
 
             <Leaf name="venue">
               <h2>{t.venueTitle}</h2>
-              <p className="pp-venue">{t.venue} <span>{t.city}</span></p>
-              <i className="pp-pavilion" aria-hidden="true" />
-              <a className="pp-link" href={w.directions} target="_blank" rel="noopener noreferrer">{t.directions}</a>
+              <p className="pp-venue">{x.venue} <span>{x.city}</span></p>
+              <i className="pp-hotel" aria-hidden="true" />
+              <a className="pp-link" href={DIRECTIONS} target="_blank" rel="noopener noreferrer">{t.directions}</a>
             </Leaf>
 
             <Leaf name="rsvp">
@@ -197,11 +205,12 @@ export function Potha() {
             </Leaf>
 
             <Leaf name="thanks">
-              <p className="pp-title" lang="si">ස්තුතියි</p>
+              <p className="pp-title" lang={lang}>{t.thankYou}</p>
               <p className="pp-prose">{x.thanks}</p>
               <p className="pp-sign">{names}</p>
               <Rule />
               <Blessing />
+              <Credit className="pp-credit" />
             </Leaf>
 
             <div className="pp-gilt gilt-leaf" aria-hidden="true"><i data-p="giltLeaf" /></div>
@@ -211,7 +220,7 @@ export function Potha() {
               <div className="fr-title">
                 <i className="em-moon" />
                 <div>
-                  <p className="fr-names">{t.bride} &amp; {t.groom}</p>
+                  <p className="fr-names">{t.bride} {and} {t.groom}</p>
                   <p className="fr-words">{x.front[0]}<br />{x.front[1]}</p>
                   <span className="fr-rule" />
                   <p className="fr-date">{t.fullDate}</p>
@@ -228,9 +237,11 @@ export function Potha() {
         <button type="button" className="pp-seal" data-p="seal" tabIndex={-1} hidden={opened} aria-hidden="true" />
         <button type="button" className="pp-cord" data-p="cord" hidden={opened} aria-label={x.untie} />
 
-        <button type="button" className="pp-next" data-p="next" hidden={!opened || page === 7} key="next">
-          <span key={page}>{x.next}</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14.5 12 8l7 6.5M5 19l7-6.5 7 6.5" /></svg>
+        <button type="button" className="pp-flip is-prev" data-p="prev" hidden={!opened || page === 0}>
+          <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7" /></svg></i><span>{x.prev}</span>
+        </button>
+        <button type="button" className="pp-flip is-next" data-p="next" hidden={!opened || page === 7}>
+          <span>{x.next}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5 16 12l-6.5 7" /></svg></i>
         </button>
 
         <nav className="pp-tools">

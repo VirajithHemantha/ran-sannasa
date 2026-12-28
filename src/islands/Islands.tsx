@@ -1,3 +1,5 @@
+import { ScrollCue } from "../ScrollCue";
+import { warm } from "../warm";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { TEXT, WEDDING as w, type Lang } from "../wedding";
@@ -9,6 +11,30 @@ import "./islands.css";
 function savedLang(): Lang {
   try { return localStorage.getItem("lang") === "si" ? "si" : "en"; } catch { return "en"; }
 }
+
+/** A gold spray of leaves around one blossom; it grows from the blossom outward as `--pen` goes from 0 to 1. */
+function Spray() {
+  const side = (
+    <>
+      <path pathLength={1} d="M116 20C136 6 156 8 172 18C188 28 206 27 214 17C219 10 212 4 206 8C201 12 205 18 211 17" />
+      <path pathLength={1} d="M150 11C162 24 184 34 228 20" />
+      <path className="l" d="M138 11C140 3 148 0 155 1C153 8 146 12 138 11ZM160 13C164 5 172 3 179 5C176 12 168 16 160 13ZM166 24C168 31 175 35 183 34C181 27 174 23 166 24ZM194 27C198 33 205 35 212 32C208 26 201 24 194 27Z" />
+    </>
+  );
+  return (
+    <svg className="fi-spray" viewBox="0 0 200 38" aria-hidden="true">
+      <g transform="translate(-14)">{side}</g>
+      <g transform="translate(214) scale(-1 1)">{side}</g>
+      <g className="b" transform="translate(100 20)">
+        {[0, 72, 144, 216, 288].map((a) => <path key={a} transform={`rotate(${a})`} d="M0-1.500C-5-4-5.500-10 0-12.500C5.500-10 5-4 0-1.500Z" />)}
+        <circle r="2.200" />
+      </g>
+    </svg>
+  );
+}
+
+/** A title in the hand of the couple's names, written from left to right. */
+const Pen = ({ children }: { children: string }) => <><span className="fi-pen">{children}</span><Spray /></>;
 
 function useCountdown() {
   const target = new Date(w.start).getTime();
@@ -153,6 +179,7 @@ export function Islands() {
 
   // the journey exists only once the clouds have parted, so nobody can scroll past them
   useLayoutEffect(() => { if (phase === "open") world.current?.scenes(); }, [phase]);
+  useLayoutEffect(() => { if (phase === "veiled") return warm(root.current!); }, [phase]);
 
   const toggleMusic = () => {
     if (!audio.current) return;
@@ -168,8 +195,9 @@ export function Islands() {
 
   return (
     <div className="fi" ref={root} data-phase={phase} lang={lang}>
+      <ScrollCue lang={lang} look="cloud" />
       <canvas className="fi-sky" aria-hidden="true" />
-      <audio ref={audio} src="/paulyudin-wedding-485932.mp3" loop preload="none" />
+      <audio ref={audio} src="/songs/islands.mp3" loop preload="none" />
 
       <nav className="fi-tools">
         <button type="button" lang={lang === "en" ? "si" : "en"} onClick={() => setLang(lang === "en" ? "si" : "en")}>{lang === "en" ? "සිංහල" : "English"}</button>
@@ -182,7 +210,7 @@ export function Islands() {
         <section className="fi-hero" data-chapter>
           <div className="fi-stage">
             <div className="fi-words" aria-hidden={waiting}>
-              <p data-in>{t.together}</p>
+              <p data-in>{t.title}</p>
               <h1>
                 <span className="fi-name">{t.bride}</span> <span className="fi-amp" data-in>{and}</span> <span className="fi-name">{t.groom}</span>
               </h1>
@@ -190,7 +218,7 @@ export function Islands() {
             </div>
           </div>
         </section>
-        {phase !== "open" && <button type="button" className="fi-swipe"><span>{x.swipe}</span></button>}
+        {phase !== "open" && <button type="button" className="fi-swipe"><span><Pen>{x.swipe}</Pen></span></button>}
 
         <div className="fi-rest" hidden={phase !== "open"}>
           <section className="fi-garden" data-chapter>
@@ -219,25 +247,25 @@ export function Islands() {
             <div className="fi-stage">
               <Person who="bride" lang={lang} />
               <Person who="groom" lang={lang} />
-              <h2>{x.pair}</h2>
+              <h2><Pen>{x.pair}</Pen></h2>
               <p className="fi-both" aria-hidden="true"><span>{t.bride}</span><span>{t.groom}</span></p>
             </div>
           </section>
 
           <section className="fi-time" data-chapter>
             <div className="fi-stage">
-              <div className="fi-words"><h2>{x.time}</h2><p>{t.weekday}, {t.fullDate}</p></div>
+              <div className="fi-words"><h2><Pen>{x.time}</Pen></h2><p>{t.weekday}, {t.fullDate}</p></div>
               <Orbs lang={lang} />
             </div>
           </section>
 
           <section className="fi-road" data-chapter>
             <div className="fi-stage">
-              <h2>{x.path}</h2>
+              <h2><Pen>{x.path}</Pen></h2>
               <ol>
                 {EVENTS.map((e, i) => (
                   <li className="fi-stop" key={i}>
-                    <h3>{x.events[i]}</h3>
+                    <h3><Pen>{x.events[i]}</Pen></h3>
                     <p>{e.from == null ? x.times[i] : t.timeline[e.from].time}</p>
                   </li>
                 ))}
@@ -249,7 +277,7 @@ export function Islands() {
             <div className="fi-stage">
               <div className="fi-words">
                 <p data-in>{x.arrive}</p>
-                <h2 data-in>{x.venue}</h2>
+                <h2 data-in><Pen>{x.venue}</Pen></h2>
                 <address data-in>{x.address}</address>
               </div>
               <a className="fi-pin" data-in href={DIRECTIONS} target="_blank" rel="noreferrer">
@@ -260,15 +288,16 @@ export function Islands() {
           </section>
 
           <section className="fi-wish" data-chapter ref={wish}>
-            <header><h2>{x.wish}</h2><p>{x.wishSub}</p></header>
+            <header><h2><Pen>{x.wish}</Pen></h2><p>{x.wishSub}</p></header>
             <Wish guest={guest} lang={lang} onSaved={saved} />
           </section>
 
           <footer className="fi-end" data-chapter>
             <div className="fi-stage">
               <div className="fi-words">
-                <blockquote data-in>{x.forever}</blockquote>
+                <blockquote data-in><span className="fi-pen">{x.forever}</span></blockquote>
                 <p className="fi-end-names" data-in>{t.bride} {and} {t.groom}</p>
+                <div data-in><Spray /></div>
               </div>
               <div className="fi-close">
                 <p data-in>{x.thanks}</p>

@@ -40,9 +40,20 @@ html.fi-page body { background: #d9cbe0; }
 .fi-swipe { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .fi-swipe:active { cursor: grabbing; }
 .fi-swipe:focus-visible { outline-offset: -8px; box-shadow: none; }
-.fi-swipe span { position: absolute; left: 0; right: 0; bottom: 15svh; margin: auto; width: min(21ch, 80vw); color: var(--ink); font: 400 clamp(20px, 1.6vw + 14px, 30px)/1.35 var(--text); text-wrap: balance; text-shadow: 0 0 10px #fff, 0 0 26px #fff7ee, 0 0 40px #fff7ee; transition: opacity 1.2s; }
-.fi[lang="si"] .fi-swipe span { font-family: "Abhaya Libre", serif; font-weight: 700; }
-.fi[data-phase="loading"] .fi-swipe span { opacity: 0; }
+.fi-swipe > span { position: absolute; left: 0; right: 0; bottom: max(9svh, 40px); margin: auto; width: min(92vw, 760px); color: #3a0f45; font: 400 clamp(40px, 12.4vw, 84px)/1 var(--script); -webkit-text-stroke: .8px currentColor; text-shadow: 0 0 6px #fff, 0 0 16px #fffaf3, 0 0 30px #fffaf3; transition: opacity 1.2s; }
+.fi[lang="si"] .fi-swipe > span { font: 400 clamp(25px, 7vw, 46px)/1.4 "Maname", "Abhaya Libre", serif; -webkit-text-stroke: .4px currentColor; }
+/* light gathers in the clouds behind the words */
+.fi-swipe > span::before { content: ""; position: absolute; z-index: -1; inset: -70px -12% -60px; background: radial-gradient(closest-side, rgb(255 251 245 / .95), rgb(255 249 242 / .84) 45%, rgb(255 248 241 / .4) 74%, transparent); }
+.fi-swipe .fi-spray { margin-top: .9rem; stroke: #a66a12; filter: none; }
+.fi-swipe .fi-spray .l { fill: #c08222; } .fi-swipe .fi-spray .b { fill: #fbe3a6; stroke: #a66a12; }
+@property --pen { syntax: "<number>"; inherits: true; initial-value: 1; }
+/* the words are written once the clouds are there, then the spray sways the way a hand should */
+.fi[data-phase="veiled"] .fi-swipe > span { animation: fi-write 2.4s .2s ease-in-out both; }
+.fi[data-phase="veiled"] .fi-swipe .fi-spray { animation: fi-sway 3.2s 2.8s ease-in-out infinite; }
+@keyframes fi-write { from { --pen: 0; } to { --pen: 1; } }
+@keyframes fi-sway { 25% { transform: translateX(-14px); } 75% { transform: translateX(14px); } }
+@media (max-height: 520px) { .fi-swipe > span { font-size: 13svh; } .fi[lang="si"] .fi-swipe > span { font-size: 8.5svh; } }
+.fi[data-phase="loading"] .fi-swipe > span { opacity: 0; }
 
 /* 02 */
 .fi[data-phase="open"] .fi-hero { height: 210svh; }
@@ -69,7 +80,7 @@ html.fi-page body { background: #d9cbe0; }
 
 /* 04 */
 .fi-pair { height: 420svh; }
-.fi-pair h2 { position: absolute; inset: max(11svh, 64px) 0 auto; text-align: center; padding: 0 14px; font-size: clamp(33px, 9vw, 56px); }
+.fi-pair h2 { position: absolute; inset: max(11svh, 64px) 0 auto; text-align: center; padding: 0 14px; font-size: clamp(44px, 12.4vw, 76px); line-height: 1; }
 .fi-person { position: absolute; inset: auto 0 5.5svh; padding: 0 20px; text-align: center; color: var(--ink); text-shadow: 0 0 8px #fff, 0 0 20px #fff6ee, 0 0 34px #fff6ee; }
 .fi-person h3 { font: 400 clamp(62px, 17vw, 96px)/.95 var(--script); }
 .fi[lang="si"] .fi-person h3 { font: 400 clamp(40px, 11vw, 62px)/1.3 "Maname", serif; }
@@ -81,7 +92,7 @@ html.fi-page body { background: #d9cbe0; }
 /* 05 */
 .fi-time { height: 300svh; }
 .fi-time .fi-words { position: absolute; inset: max(7svh, 52px) 0 auto; }
-.fi-time .fi-words h2 { font-size: clamp(32px, 8.6vw, 50px); }
+.fi-time .fi-words h2 { font-size: clamp(44px, 12.4vw, 72px); line-height: 1; }
 .fi-orb { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #33265f; opacity: 0; }
 .fi-orb b { font: 400 clamp(29px, 8.2vw, 38px)/1 var(--text); }
 .fi-orb span { font-size: clamp(12.5px, 3.3vw, 15px); line-height: 1.2; }
@@ -89,27 +100,39 @@ html.fi-page body { background: #d9cbe0; }
 
 /* 06 */
 .fi-road { height: 860svh; }
-.fi-road h2 { position: absolute; z-index: 1; inset: max(8svh, 56px) 20px auto; text-align: center; font-size: clamp(31px, 8.4vw, 54px); opacity: 0; }
+.fi-road h2 { position: absolute; z-index: 1; inset: max(8svh, 56px) 20px auto; text-align: center; font-size: clamp(44px, 12.2vw, 76px); line-height: 1; opacity: 0; }
 .fi-pair h2, .fi-wish header { isolation: isolate; }
 .fi-wish header { position: relative; }
 :is(.fi-road h2, .fi-pair h2)::before { content: ""; position: absolute; z-index: -1; inset: -20svh -50vw -13svh; background: linear-gradient(var(--veil)); }
 .fi-wish header::before { content: ""; position: absolute; z-index: -1; inset: -16svh -50vw -12svh; background: linear-gradient(transparent, rgb(var(--dusk) / .2) 16%, rgb(var(--dusk) / .56) 40%, rgb(var(--dusk) / .5) 62%, rgb(var(--dusk) / .16) 86%, transparent); }
-/* a fine gold rule with a diamond at its heart */
-:is(.fi-pair, .fi-time, .fi-road, .fi-venue, .fi-wish) h2::after { content: ""; display: block; width: min(210px, 52vw); height: 11px; margin: .5rem auto .3rem; filter: drop-shadow(0 1px 2px rgb(18 18 70 / .8));
-  background: conic-gradient(from 45deg at 50% 50%, #fff3c9 25%, #e9b84f 0 50%, #c98a28 0 75%, #ffe39a 0) 50% / 7px 7px no-repeat, linear-gradient(90deg, transparent, #ffd97f) 0 50% / calc(50% - 11px) 1px no-repeat, linear-gradient(90deg, #ffd97f, transparent) 100% 50% / calc(50% - 11px) 1px no-repeat; }
+/* titles share the hand of the couple's names. --pen runs from 0 to 1 while a title is written and its spray grows */
+.fi :is(h2, h3, blockquote):has(.fi-pen) { font-family: var(--script); }
+.fi[lang="si"] :is(h2, h3, blockquote):has(.fi-pen) { font-family: "Maname", "Abhaya Libre", serif; }
+/* the mask also trims the glow of the letters, so the padding leaves it room */
+.fi-pen { display: block; width: fit-content; max-width: 100%; box-sizing: border-box; padding: .4em .5em; margin: -.4em auto; text-wrap: balance;
+  -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--pen, 1) * 130% - 30%), transparent calc(var(--pen, 1) * 130%)); mask-image: linear-gradient(100deg, #000 calc(var(--pen, 1) * 130% - 30%), transparent calc(var(--pen, 1) * 130%)); }
+.fi-spray { position: relative; display: block; width: clamp(180px, 50vw, 250px); margin: .3rem auto .35rem; overflow: visible; fill: none; stroke: #ffdf8f; stroke-width: 1.3; stroke-linecap: round; -webkit-text-stroke: 0; filter: drop-shadow(0 1px 2px rgb(18 18 70 / .8)); }
+.fi-spray path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--pen, 1)); }
+.fi-spray .l { fill: #f4c65f; stroke: none; opacity: calc(var(--pen, 1) * 2 - 1); }
+.fi-spray .b { fill: #fff0c4; stroke: #dc9f38; stroke-width: .8; }
+.fi-spray circle { fill: #dc9f38; stroke: none; }
+.fi-stop .fi-spray { stroke: #a66a12; filter: none; }
+.fi-stop .fi-spray .l { fill: #c08222; }
+.fi-stop .fi-spray .b { fill: #fbe3a6; stroke: #a66a12; }
 .fi-road ol { list-style: none; margin: 0; padding: 0; }
-.fi-stop { --v: 0; position: absolute; left: 0; right: 0; bottom: 7svh; padding: 0 20px; text-align: center; color: var(--ink); opacity: 0; transform: translateY(calc((1 - var(--v)) * 18px)); text-shadow: 0 0 8px #fff, 0 0 20px #fff8f2, 0 0 40px #fff8f2; }
-.fi-stop h3 { font: 400 clamp(33px, 9vw, 58px)/1.12 var(--text); }
+.fi-stop { --v: 0; --pen: var(--v); position: absolute; left: 0; right: 0; bottom: max(5.5svh, 52px); padding: 0 6px; text-align: center; color: var(--ink); opacity: 0; transform: translateY(calc((1 - var(--v)) * 18px)); text-shadow: 0 0 8px #fff, 0 0 20px #fff8f2, 0 0 40px #fff8f2; }
+.fi-stop h3 { font: 400 clamp(38px, 12.6vw, 86px)/1 var(--script); color: #431647; -webkit-text-stroke: .7px currentColor; }
 .fi[lang="si"] .fi-stop h3 { font: 400 clamp(28px, 7.6vw, 46px)/1.35 "Maname", serif; }
-.fi-stop::before { content: ""; position: absolute; z-index: -1; inset: -34px max(2%, calc(50% - 400px)); background: radial-gradient(closest-side, rgb(255 250 244 / .86), rgb(255 248 242 / .6) 52%, transparent); }
-.fi-stop p { font-size: 1.24em; color: #7a4305; }
+.fi-stop::before { content: ""; position: absolute; z-index: -1; inset: -62px max(-14%, calc(50% - 520px)) -70px; background: radial-gradient(closest-side, rgb(255 250 244 / .97), rgb(255 249 243 / .9) 45%, rgb(255 248 242 / .5) 72%, transparent); }
+.fi-stop p { font-size: 1.24em; line-height: 1.3; color: #6d3a02; }
+.fi[lang="si"] .fi-spray { margin-top: .75rem; }
 
 /* 07 */
 .fi-venue { height: 380svh; }
 .fi-venue .fi-words { position: absolute; inset: max(7.5svh, 54px) 0 auto; padding: 0 16px; }
-.fi-venue h2 { font-size: clamp(34px, 9.4vw, 62px); line-height: 1.08; margin: .1em 0 .16em; }
+.fi-venue h2 { font-size: clamp(46px, 12.6vw, 80px); line-height: 1; margin: .14em 0 .1em; }
 .fi-venue address { font-style: normal; font-size: 1.06em; }
-.fi-pin { position: absolute; left: 50%; bottom: 4.5svh; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; color: var(--ink); font-size: 1.14em; text-decoration: none; white-space: nowrap; text-shadow: 0 0 8px #fff, 0 0 18px #fff8f2, 0 0 30px #fff8f2; }
+.fi-pin { position: absolute; left: 50%; bottom: max(4.5svh, 50px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; color: var(--ink); font-size: 1.14em; text-decoration: none; white-space: nowrap; text-shadow: 0 0 8px #fff, 0 0 18px #fff8f2, 0 0 30px #fff8f2; }
 .fi-pin span { border-bottom: 1.5px solid #b67a1d; }
 .fi-pin svg { width: 38px; filter: drop-shadow(0 5px 6px rgb(60 30 70 / .4)); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
 .fi-pin path { fill: #c48a2a; stroke: #ffeab8; stroke-width: 2; } .fi-pin .h { fill: #fff6e0; stroke: none; }
@@ -118,7 +141,7 @@ html.fi-page body { background: #d9cbe0; }
 /* 08 */
 .fi-wish { min-height: 210svh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(5svh, 46px) 0 26svh; box-sizing: border-box; }
 .fi-wish header { padding: 0 20px; text-align: center; }
-.fi-wish h2 { font-size: clamp(34px, 9vw, 56px); }
+.fi-wish h2 { font-size: clamp(50px, 13.6vw, 82px); line-height: 1; }
 .fi-wish header p { max-width: 30ch; margin: .2em auto 0; text-wrap: balance; }
 .fi-form { position: relative; box-sizing: border-box; width: min(100vw, 520px); padding: 0 clamp(30px, 9vw, 54px); color: var(--ink); }
 /* the form rests on a luminous cloud, not a card */
@@ -158,14 +181,24 @@ html.fi-page body { background: #d9cbe0; }
 .fi-close::before { inset: -46px -12% -60px; background: radial-gradient(closest-side, rgb(255 226 204 / .9), rgb(255 222 202 / .7) 52%, rgb(255 220 204 / .24) 80%, transparent); }
 .fi-end { height: 260svh; --dusk: 70 18 62; --veil: rgb(var(--dusk) / .6), rgb(var(--dusk) / .54) 34%, rgb(var(--dusk) / .36) 60%, rgb(var(--dusk) / .14) 82%, rgb(var(--dusk) / .04) 93%, transparent; --deep: rgb(58 14 54 / .85); --lift: 0 0 2px var(--deep), 0 1px 3px var(--deep), 0 2px 12px var(--deep), 0 0 32px var(--deep); }
 .fi-end .fi-words { position: absolute; inset: max(9svh, 60px) 0 auto; padding: 0 16px; }
-.fi-end blockquote { font: 400 clamp(32px, 8.6vw, 60px)/1.14 var(--text); text-wrap: balance; }
+.fi-end blockquote { font: 400 clamp(46px, 12.4vw, 82px)/1 var(--script); }
 .fi[lang="si"] .fi-end blockquote { font: 400 clamp(28px, 7.2vw, 48px)/1.35 "Maname", serif; }
-.fi-end-names { margin-top: .16em !important; font: 400 clamp(46px, 12.6vw, 82px)/1.05 var(--script); color: #ffeab9; }
+.fi-end-names { margin-top: .3em !important; font: 400 clamp(36px, 9.6vw, 62px)/1.05 var(--script); color: #ffeab9; }
 .fi[lang="si"] .fi-end-names { font: 400 clamp(30px, 8vw, 50px)/1.4 "Maname", serif; }
 .fi-close { position: absolute; inset: auto 0 max(3svh, env(safe-area-inset-bottom)); padding: 0 18px; text-align: center; color: #48153f; text-shadow: 0 0 8px #ffeedd, 0 0 22px #ffe6d2, 0 0 40px #ffe6d2; }
 .fi-close > p:first-child { font-size: 1.14em; }
 .fi-credit { margin-top: 14px !important; font: 400 16px/1.45 var(--text); }
 .fi-credit a { color: inherit; text-underline-offset: 3px; display: inline-block; padding: 10px 4px; margin: -10px -4px; }
+
+.fi[lang="si"] :is(.fi-pair, .fi-time, .fi-road, .fi-venue, .fi-wish) h2 { font-size: clamp(32px, 8.8vw, 54px); line-height: 1.3; }
+
+/* the smallest phones: the titles leave the paintings in view */
+@media (max-width: 500px) and (max-height: 640px) {
+  .fi:not([lang="si"]) :is(.fi-pair, .fi-time, .fi-road, .fi-venue, .fi-wish) h2 { font-size: 11.2vw; }
+  .fi:not([lang="si"]) .fi-end blockquote { font-size: 12vw; }
+  .fi .fi-spray { width: 140px; margin-block: .1rem; }
+  .fi-venue address { font-size: .94em; line-height: 1.3; text-wrap: balance; }
+}
 
 /* wide screens: the words move into the open sky beside each island */
 .fi[data-shape="wide"] .fi-hero .fi-words { inset: 0 auto 0 0; width: 52vw; display: flex; flex-direction: column; justify-content: center; }
@@ -175,7 +208,8 @@ html.fi-page body { background: #d9cbe0; }
 .fi[data-shape="wide"] .fi-letter > div { font-size: clamp(17px, 1.55vw, 22px); }
 .fi[data-shape="wide"] .fi-letter h2 { font-size: clamp(32px, 3.4vw, 50px); }
 .fi[data-shape="wide"][lang="si"] .fi-letter h2 { font-size: clamp(24px, 2.3vw, 33px); }
-.fi[data-shape="wide"] .fi-pair h2 { top: 7svh; font-size: clamp(38px, 4.2vw, 72px); }
+.fi[data-shape="wide"] .fi-pair h2 { top: 7svh; font-size: clamp(52px, 5.8vw, 100px); }
+.fi[data-shape="wide"][lang="si"] .fi-pair h2 { font-size: clamp(36px, 3.9vw, 66px); }
 .fi[data-shape="wide"] .fi-person { inset: 0 auto 0 0; width: 40vw; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; color: var(--pearl); text-shadow: var(--lift); -webkit-text-stroke: .4px currentColor; }
 .fi[data-shape="wide"] .fi-person.is-bride { left: 5vw; }
 .fi[data-shape="wide"] .fi-person.is-groom { left: auto; right: 5vw; }
@@ -191,7 +225,8 @@ html.fi-page body { background: #d9cbe0; }
 .fi[data-shape="wide"] .fi-orb b { font-size: clamp(34px, 4.1vw, 74px); }
 .fi[data-shape="wide"] .fi-orb span { font-size: clamp(14px, 1.2vw, 20px); }
 .fi[data-shape="wide"] .fi-venue .fi-words { inset: 21svh 3vw auto 53vw; }
-.fi[data-shape="wide"] .fi-venue h2 { font-size: clamp(38px, 4.6vw, 80px); }
+.fi[data-shape="wide"] .fi-venue h2 { font-size: clamp(52px, 5.9vw, 104px); }
+.fi[data-shape="wide"][lang="si"] .fi-venue h2 { font-size: clamp(36px, 4.1vw, 70px); }
 .fi[data-shape="wide"] .fi-pin { left: 75.5vw; bottom: auto; top: 59svh; color: var(--pearl); text-shadow: var(--lift); }
 .fi[data-shape="wide"] .fi-wish { min-height: 190svh; align-items: flex-end; padding: 13svh 5vw 40svh 0; justify-content: flex-start; gap: 11svh; }
 .fi[data-shape="wide"] .fi-wish > * { width: min(42vw, 520px); }
@@ -199,6 +234,23 @@ html.fi-page body { background: #d9cbe0; }
 @supports (mask-composite: intersect) { .fi[data-shape="wide"] .fi-form::before { inset: -150px -110px; mask: radial-gradient(closest-side, #000 48%, rgb(0 0 0 / .86) 64%, rgb(0 0 0 / .4) 82%, transparent); } }
 .fi[data-shape="wide"] .fi-saved { max-width: none; box-sizing: border-box; margin: 4svh 0 0 !important; }
 .fi[data-shape="wide"] .fi-end .fi-words { top: 7svh; }
+
+/* a phone held sideways: little height, so the titles go by the height of the screen */
+@media (max-height: 520px) and (orientation: landscape) {
+  .fi[data-shape="wide"] :is(.fi-pair, .fi-time, .fi-road, .fi-venue, .fi-wish) h2 { font-size: 10.5svh; }
+  .fi[data-shape="wide"][lang="si"] :is(.fi-pair, .fi-time, .fi-road, .fi-venue, .fi-wish) h2 { font-size: 8svh; }
+  .fi[data-shape="wide"] .fi-stop h3 { font-size: 12svh; }
+  .fi[data-shape="wide"][lang="si"] .fi-stop h3 { font-size: 8.5svh; }
+  .fi[data-shape="wide"] .fi-stop p { font-size: 1.1em; }
+  .fi .fi-spray { width: 130px; margin-block: .1rem; }
+  .fi[data-shape="wide"] .fi-time .fi-words { top: 7svh; }
+  .fi[data-shape="wide"] .fi-venue .fi-words { top: 11svh; }
+  .fi[data-shape="wide"] .fi-pin { top: 66svh; }
+  .fi[data-shape="wide"] .fi-both { font-size: 13svh; }
+  .fi[data-shape="wide"] .fi-end .fi-words { top: 4svh; }
+  .fi .fi-end blockquote, .fi[lang="si"] .fi-end blockquote { font-size: 9svh; }
+  .fi .fi-end-names, .fi[lang="si"] .fi-end-names { font-size: 8svh; }
+}
 
 /* without WebGL the paintings stand still behind the words */
 .fi[data-flat] .fi-sky { display: none; }

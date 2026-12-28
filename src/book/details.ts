@@ -3,10 +3,10 @@
  * This is a template: names, parents, church, times and story are SAMPLE details. Replace them for each couple.
  */
 export const WEDDING = {
-  bride: "Ama",
-  groom: "Dewmin",
-  brideFull: "Ama Perera",
-  groomFull: "Dewmin Fernando",
+  bride: "Dewmi",
+  groom: "Nadun",
+  brideFull: "Dewmi Perera",
+  groomFull: "Nadun Fernando",
   brideParents: ["Mr. Nimal Perera", "Mrs. Kumari Perera"],
   groomParents: ["Mr. Ruwan Fernando", "Mrs. Shiromi Fernando"],
   /** The moment the countdown runs to, in Sri Lanka time (Asia/Colombo, +05:30). */

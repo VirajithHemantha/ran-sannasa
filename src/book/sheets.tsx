@@ -1,3 +1,4 @@
+import { Credit } from "../Credit";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type RefObject } from "react";
 import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
@@ -402,6 +403,6 @@ export function Ever({ on, calm, close }: SheetProps) {
   });
   return (
     <Sheet n={15} r={r} cls="tale ever" a={<div className="bk-stage"><div className="bk-pop bk-window" data-pop="0.05"><Living name="walk" on={on && !calm} focus={[0.55, 0.42]} /><Dove n={1} /><Dove n={3} /></div></div>}
-      b={<div className="bk-words"><h2 className="bk-title">And so, our forever begins…</h2><p className="bk-line">Thank you for being part of our beautiful journey.</p><p className="bk-sign">{w.bride} &amp; {w.groom}</p><button type="button" className="bk-seal-link" onClick={close}>Close the book</button></div>} />
+      b={<div className="bk-words"><h2 className="bk-title">And so, our forever begins…</h2><p className="bk-line">Thank you for being part of our beautiful journey.</p><p className="bk-sign">{w.bride} &amp; {w.groom}</p><button type="button" className="bk-seal-link" onClick={close}>Close the book</button><Credit className="bk-credit" /></div>} />
   );
 }

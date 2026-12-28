@@ -1,3 +1,4 @@
+import { Credit } from "./Credit";
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { TEXT, WEDDING as w, type Lang } from "./wedding";
 
@@ -34,10 +35,9 @@ function useSend() {
 
 const Divider = () => <div className="divider" aria-hidden="true" data-reveal />;
 
-function Heading({ children, sinhala }: { children: ReactNode; sinhala?: string }) {
+function Heading({ children }: { children: ReactNode }) {
   return (
     <header data-reveal>
-      {sinhala && <p className="si-small gilt" lang="si">{sinhala}</p>}
       <h2>{children}</h2>
     </header>
   );
@@ -135,14 +135,14 @@ function Person({ name, relation, parents }: { name: string; relation: string; p
 
 export function Invitation({ guest, lang }: { guest: string; lang: Lang }) {
   const t = TEXT[lang];
+  const and = lang === "si" ? "සහ" : "&";
   return (
     <LangContext value={lang}>
     <div className="ink">
       <section className="hero">
-        <p className="si-title gilt" lang="si" data-hero>මංගල ආරාධනා</p>
-        <p className="together" data-hero>{t.together}</p>
+        <p className="si-title gilt" lang={lang} data-hero>{t.title}</p>
         <h1 data-hero>
-          <span>{t.bride}</span> <em className="gilt">&amp;</em> <span>{t.groom}</span>
+          <span>{t.bride}</span> <em className="gilt">{and}</em> <span>{t.groom}</span>
         </h1>
         <p className="hero-date" data-hero>{t.fullDate}</p>
       </section>
@@ -158,13 +158,13 @@ export function Invitation({ guest, lang }: { guest: string; lang: Lang }) {
       <section>
         <Divider />
         <Person name={t.bride} relation={t.daughter} parents={t.brideParents} />
-        <p className="amp gilt" aria-hidden="true" data-reveal>&amp;</p>
+        <p className="amp gilt" aria-hidden="true" data-reveal>{and}</p>
         <Person name={t.groom} relation={t.son} parents={t.groomParents} />
       </section>
 
       <section>
         <Divider />
-        <Heading sinhala={t.daySub}>{t.dayTitle}</Heading>
+        <Heading>{t.dayTitle}</Heading>
         <div className="date" data-reveal>
           <span>{t.weekday}</span><b className="gilt">{w.day}</b><span>{t.month}</span>
         </div>
@@ -180,7 +180,7 @@ export function Invitation({ guest, lang }: { guest: string; lang: Lang }) {
             <li key={e.title} data-reveal>
               <time>{e.time}</time>
               <i aria-hidden="true" />
-              <div><h3>{e.title}</h3>{e.sub && <p lang="si">{e.sub}</p>}</div>
+              <h3>{e.title}</h3>
             </li>
           ))}
         </ol>
@@ -210,9 +210,10 @@ export function Invitation({ guest, lang }: { guest: string; lang: Lang }) {
       </section>
 
       <footer>
-        <p className="si-title gilt" lang="si" data-reveal>ස්තුතියි</p>
-        <p className="foot-names" data-reveal>{t.bride} &amp; {t.groom}</p>
+        <p className="si-title gilt" lang={lang} data-reveal>{t.thankYou}</p>
+        <p className="foot-names" data-reveal>{t.bride} {and} {t.groom}</p>
         <p className="small" data-reveal>{t.fullDate}</p>
+        <Credit className="credit" />
       </footer>
     </div>
     </LangContext>

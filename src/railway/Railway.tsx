@@ -1,3 +1,5 @@
+import { ScrollCue } from "../ScrollCue";
+import { warm } from "../warm";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { TEXT as SHARED, WEDDING as w, type Lang } from "../wedding";
@@ -114,8 +116,8 @@ function Person({ who, lang }: { who: "bride" | "groom"; lang: Lang }) {
   return (
     <article className={`rw-person is-${who}`}>
       <figure>
-        <span className={PHOTOS[who] ? "is-photo" : undefined}><img src={PHOTOS[who] || `/railway/${who}.webp`} alt={t[who]} /></span>
-        <img src="/railway/ring.webp" alt="" />
+        <span className={PHOTOS[who] ? "is-photo" : undefined}><img src={PHOTOS[who] || `/railway/${who}.webp`} alt={t[who]} loading="lazy" /></span>
+        <img src="/railway/ring.webp" alt="" loading="lazy" />
       </figure>
       <div>
         <h3>{t[who]}</h3>
@@ -255,6 +257,7 @@ export function Railway() {
 
   // the line exists only once the gates have opened, so nobody can scroll past them
   useLayoutEffect(() => { if (phase === "open") world.current?.scenes(); }, [phase]);
+  useLayoutEffect(() => { if (phase === "ready") return warm(root.current!); }, [phase]);
 
   const toggleMusic = () => {
     if (!audio.current) return;
@@ -265,8 +268,9 @@ export function Railway() {
 
   return (
     <div className="rw" ref={root} data-phase={phase} lang={lang}>
+      <ScrollCue lang={lang} look="night" />
       <canvas className="rw-sky" aria-hidden="true" />
-      <audio ref={audio} src="/paulyudin-wedding-485932.mp3" loop preload="none" />
+      <audio ref={audio} src="/songs/railway.mp3" loop preload="none" />
 
       <nav className="rw-tools">
         <button type="button" lang={lang === "en" ? "si" : "en"} onClick={() => setLang(lang === "en" ? "si" : "en")}>{lang === "en" ? "සිංහල" : "English"}</button>
@@ -279,7 +283,7 @@ export function Railway() {
         <section className="rw-hero" data-chapter>
           <div className="rw-stage">
             <div className="rw-words" aria-hidden={waiting}>
-              <p data-in>{t.together}</p>
+              <p data-in>{t.title}</p>
               <h1>
                 <span className="rw-name">{t.bride}</span> <span className="rw-amp" data-in>{and}</span> <span className="rw-name">{t.groom}</span>
               </h1>
@@ -366,7 +370,7 @@ export function Railway() {
                 <address data-in>{x.address}</address>
               </div>
               <a className="rw-sign" href={DIRECTIONS} target="_blank" rel="noreferrer">
-                <img src="/railway/sign.webp" alt="" /><span>{x.map}</span>
+                <img src="/railway/sign.webp" alt="" loading="lazy" /><span>{x.map}</span>
               </a>
             </div>
           </section>
@@ -401,7 +405,7 @@ export function Railway() {
           <Person who="bride" lang={lang} /><Person who="groom" lang={lang} />
           <div className="rw-time"><Dial /><Board lang={lang} /></div>
           <div className="rw-end"><div className="rw-words"><h2>{x.next}</h2></div><p className="rw-credit">{x.thanks}</p></div>
-          <a className="rw-sign"><img src="/railway/sign.webp" alt="" /><span>{x.map}</span></a>
+          <a className="rw-sign"><img src="/railway/sign.webp" alt="" loading="lazy" /><span>{x.map}</span></a>
           <strong className="rw-stamp"><b>{x.reserved}</b></strong>
         </div>
       )}

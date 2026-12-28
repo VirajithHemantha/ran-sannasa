@@ -69,11 +69,11 @@ export async function createPotha(
     vh = $("probe").offsetHeight || innerHeight; // 100svh: steady while the address bar or keyboard moves
     const tall = vw < 700 || vh / vw > 1.15;
     const short = vh < 520 && !tall;
-    W = short ? Math.min(vw * 0.86, (vh - 12) * 1.7) : Math.min(vw * (tall ? 0.93 : 0.9), 1040, (vh - 84) / 0.87);
+    W = short ? Math.min(vw - 190, (vh - 12) * 1.7) : Math.min(tall ? vw * 0.93 : vw - 220, 1040, (vh - 84) / 0.87);
     h0 = W * 0.576;
     pw = W * 0.97;
     ph = pw * 0.572;
-    H = tall ? clamp(vh - W * 0.205 - 92, ph, pw * 1.78) : ph;
+    H = tall ? clamp(vh - W * 0.205 - 112, ph, pw * 1.78) : ph;
     bx = (vw - W) / 2;
     tail = W * (tall ? 0.15 : 0.085);
     tasH = W * (tall ? 0.4 : 0.31);
@@ -346,6 +346,7 @@ export async function createPotha(
     waiting = true;
   }, { signal, passive: true });
   $("next").addEventListener("click", () => { if (!busy()) go(goal + 1); }, o);
+  $("prev").addEventListener("click", () => { if (!busy()) go(goal - 1); }, o);
   addEventListener("keydown", (e) => {
     if (phase !== "open" || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     const el = e.target as HTMLElement;

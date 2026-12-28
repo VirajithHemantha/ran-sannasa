@@ -449,7 +449,7 @@ export function createWorld(root: HTMLElement, on: Events): World {
     if (begun || dead || root.dataset.phase === "loading") return;
     begun = true; hold = null; on.boarding(); plan(0);
     const names = $$(".rw-hero .rw-name"), rests = $$(".rw-hero [data-in]");
-    const open = () => { if (dead) return; opened = true; show = null; if (scale > sharpest) { scale = sharpest; g?.resize(scale); } on.opened(); };
+    const open = () => { if (dead) return; opened = true; show = null; if (scale > sharpest) { scale = sharpest; g?.resize(scale); } on.opened(); void g?.fetchAhead(NEEDS.flat()); };
     ctx.add(() => {
       if (calm || !g) { Object.assign(film, { place: 2, hero: 1 }); dirty = true; gsap.set(".rw-gatehouse", { autoAlpha: 0 }); open(); return; }
       const s = spot(), left = s.sx - s.tw / 2, lip = s.sy - s.th / 2 + (s.th * s.sw) / 2 + 2;

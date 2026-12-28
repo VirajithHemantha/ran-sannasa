@@ -1,5 +1,5 @@
 /**
- * Google Apps Script for Asela & Nadeesha Wedding Invitation
+ * Google Apps Script for Dewmi & Nadun Wedding Invitation
  * 
  * Instructions:
  * 1. Open your NEW Google Sheet: https://docs.google.com/spreadsheets/d/10HanAxNpQNyA0RStvtYc62hDJEeaghT7Dvm4EhSGPCE/

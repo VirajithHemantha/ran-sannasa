@@ -1,3 +1,4 @@
+import { ScrollCue } from "../ScrollCue";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { TEXT, WEDDING as w, type Lang } from "../wedding";
@@ -190,6 +191,7 @@ export function Treasure() {
 
   return (
     <div className="tr" ref={root} data-phase={phase} lang={lang}>
+      <ScrollCue lang={lang} look="emerald" />
       <div className="tr-velvet" aria-hidden="true" />
       <canvas className="tr-motes" aria-hidden="true" />
       <audio ref={audio} src="/paulyudin-wedding-485932.mp3" loop preload="none" />
@@ -224,7 +226,7 @@ export function Treasure() {
                 <div className="tr-card" aria-hidden={phase === "loading" || phase === "sealed"}>
                   <Img n="card" c="tr-card-art" lazy={false} />
                   <div className="tr-card-text">
-                    <p className="ln">{t.together}</p>
+                    <p className="ln">{t.title}</p>
                     <h1>
                       <span className="tr-name">{t.bride}</span>
                       <span className="tr-amp">{lang === "si" ? "සහ" : "&"}</span>
@@ -263,7 +265,7 @@ export function Treasure() {
                     <h2>{lang === "si" ? <>{guest || t.honoured}{guest && " වෙත"},</> : <>Dear {guest || "Honoured Guest"},</>}</h2>
                     <p>{x.letter}</p>
                     <p>{x.presence}</p>
-                    <Img n="emboss" c="tr-emboss" />
+                    <Img n="ivory-medallion" c="tr-emboss" />
                   </div>
                   <div className="tr-door is-l" aria-hidden="true"><Img n="leaf-l" c="tr-carve is-top" /><Img n="leaf-l" c="tr-carve" /><Img n="clasp" c="tr-clasp" /></div>
                   <div className="tr-door is-r" aria-hidden="true"><Img n="leaf-l" c="tr-carve is-top" /><Img n="leaf-l" c="tr-carve" /><Img n="clasp" c="tr-clasp" /></div>
@@ -352,7 +354,7 @@ export function Treasure() {
               <i className="tr-ring-glow" />
               <Img n="rings" c="tr-rings is-dim" /><Img n="rings" c="tr-rings is-lit" />
               <Img n="open-base" />
-              <span className="tr-monogram"><Img n="disc" /><b>{n}<i>&amp;</i>{a}</b></span>
+              <span className="tr-monogram"><Img n="disc" /><b>{n}<i>{lang === "si" ? "·" : "&"}</i>{a}</b></span>
             </div>
             <blockquote>{x.quote}</blockquote>
             <p className="tr-end-names">{t.bride} {lang === "si" ? "සහ" : "&"} {t.groom}</p>

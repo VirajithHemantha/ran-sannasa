@@ -354,7 +354,8 @@ export function createWorld(root: HTMLElement, on: Events): World {
     const ch = w * 0.345, c = rectOf("backs"), cw = (ch * c[2]) / c[3];
     // light spilling round them from the sun they are looking at
     box("isl-stage", x, y, w, h, 1, { fall: 0.12, lamps: 1.4, mul: [0.8, 0.58, 0.6], haze: [1, 0.55, 0.36], hazeAmt: 0.07 });
-    box("backs", W / 2 - cw * 0.5, y + h * 0.26 - ch, cw, ch, 1.02);
+    // painted in daylight: the evening warms them, but the dress stays bright
+    box("backs", W / 2 - cw * 0.5, y + h * 0.25 - ch, cw, ch, 1.02, { mul: [1, 0.86, 0.82], haze: [1, 0.6, 0.42], hazeAmt: 0.06 });
     bank(wide ? 0.93 : 0.89, 1.2, 95, 1, gold);
     bank(wide ? 1.0 : 0.96, 1.35, 99, 1, gold);
     branch(wide ? H * 0.5 : W * 0.5, 1.8, { mul: [0.7, 0.5, 0.52] });
@@ -405,7 +406,7 @@ export function createWorld(root: HTMLElement, on: Events): World {
   const seen = (i: number, dt: number) => {
     // a chapter whose paintings are still on their way stays behind the mist
     const ok = NEEDS[i].every((n) => g!.has(n));
-    const v = clamp((shown.get(i) ?? 0) + (ok ? dt * 1.4 : -1)); shown.set(i, v);
+    const v = ok && calm ? 1 : clamp((shown.get(i) ?? 0) + (ok ? dt * 1.4 : -1)); shown.set(i, v); // with motion reduced nothing repaints to thin the mist, so it goes at once
     return v;
   };
   const frame = (ms: number) => {
@@ -481,7 +482,7 @@ export function createWorld(root: HTMLElement, on: Events): World {
     plan(0);
     ctx.add(() => {
       gsap.to(veilBtn, { opacity: 0, duration: 0.6 });
-      const open = () => { if (dead) return; opened = true; veilBtn.hidden = true; on.opened(); };
+      const open = () => { if (dead) return; opened = true; veilBtn.hidden = true; on.opened(); void g?.fetchAhead(NEEDS.flat()); };
       if (calm || !g) { film.part = 1; film.fly = 1; film.hero = 1; dirty = true; gsap.set(".fi-hero [data-in]", { opacity: 1 }); open(); return; }
       const names = $$(".fi-name"), rest = $$(".fi-hero [data-in]");
       gsap.set(names, { "--cut": 0 }); gsap.set(rest, { opacity: 0, y: 14 });
@@ -523,11 +524,12 @@ export function createWorld(root: HTMLElement, on: Events): World {
         .fromTo(".is-groom [data-in]", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.07, stagger: 0.02 }, 0.34)
         .to(".is-groom", { opacity: 0, duration: 0.05 }, 0.54)
         .fromTo(".fi-pair h2, .fi-both", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.1, stagger: 0.04 }, 0.74)
+        .fromTo(".fi-pair h2", { "--pen": 0 }, { "--pen": 1, duration: 0.11 }, 0.74)
         .to(".fi-pair h2, .fi-both", { opacity: 0, duration: 0.04 }, 0.96));
-      line(3, 0.6, (t) => t.fromTo(".fi-time .fi-words", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.14 }, 0).to(".fi-time .fi-words", { opacity: 0, duration: 0.1 }, 0.9));
-      line(4, 0.5, (t) => t.fromTo(".fi-road h2", { opacity: 0 }, { opacity: 1, duration: 0.03 }, 0).to(".fi-road h2", { opacity: 0, duration: 0.03 }, 0.12));
-      line(5, 0.7, (t) => t.fromTo(".fi-venue [data-in]", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.14, stagger: 0.07 }, 0.34).to(".fi-venue .fi-words", { opacity: 0, duration: 0.08 }, 0.92));
-      line(7, 1, (t) => t.fromTo(".fi-end [data-in]", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.2, stagger: 0.14 }, 0.12));
+      line(3, 0.6, (t) => t.fromTo(".fi-time .fi-words", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.14 }, 0).fromTo(".fi-time h2", { "--pen": 0 }, { "--pen": 1, duration: 0.22 }, 0.02).to(".fi-time .fi-words", { opacity: 0, duration: 0.1 }, 0.9));
+      line(4, 0.5, (t) => t.fromTo(".fi-road h2", { opacity: 0 }, { opacity: 1, duration: 0.03 }, 0).fromTo(".fi-road h2", { "--pen": 0 }, { "--pen": 1, duration: 0.05 }, 0).to(".fi-road h2", { opacity: 0, duration: 0.03 }, 0.12));
+      line(5, 0.7, (t) => t.fromTo(".fi-venue [data-in]", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.14, stagger: 0.07 }, 0.34).fromTo(".fi-venue h2", { "--pen": 0 }, { "--pen": 1, duration: 0.2 }, 0.41).to(".fi-venue .fi-words", { opacity: 0, duration: 0.08 }, 0.92));
+      line(7, 1, (t) => t.fromTo(".fi-end [data-in]", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.2, stagger: 0.14 }, 0.12).fromTo(".fi-end blockquote", { "--pen": 0 }, { "--pen": 1, duration: 0.3 }, 0.12));
       // one trigger watches the whole journey; the camera follows it in `frame`
       ScrollTrigger.create({ trigger: root, start: "top top", end: "bottom bottom", onUpdate: () => (dirty = true), onRefresh: measure });
     });
@@ -559,6 +561,7 @@ export function createWorld(root: HTMLElement, on: Events): World {
       clearInterval(check);
       if (dead) return;
       dirty = true;
+      g!.gentle = true;
       on.ready();
       plan(0);
     }, 80);

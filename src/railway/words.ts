@@ -2,8 +2,8 @@ import type { Lang } from "../wedding";
 
 /** The couple of this edition. The other editions keep the names in ../wedding. */
 export const COUPLE: Record<Lang, { bride: string; groom: string }> = {
-  en: { bride: "Ama", groom: "Dewmin" },
-  si: { bride: "අමා", groom: "දෙව්මින්" },
+  en: { bride: "Dewmi", groom: "Nadun" },
+  si: { bride: "දෙව්මි", groom: "නදුන්" },
 };
 
 /** Add the real photographs here when you have them, e.g. "/railway/photo-bride.webp"; until then the illustrated couple stand in the frames. */

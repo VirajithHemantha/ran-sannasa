@@ -1,3 +1,4 @@
+import { ScrollCue } from "./ScrollCue";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { gsap } from "gsap";
@@ -113,7 +114,8 @@ export function Sannasa() {
 
   return (
     <div ref={root} className={`stage ${ready ? "is-ready" : ""} ${opened ? "is-open" : ""} lang-${lang}`}>
-      <audio ref={audio} src="/paulyudin-wedding-485932.mp3" loop preload="none" />
+      <ScrollCue lang={lang} look="paper" />
+      <audio ref={audio} src="/songs/sannasa.mp3" loop preload="none" />
       <div className="silk" aria-hidden="true">
         <canvas data-s="silk" />
         <i className="lotus lotus-t" /><i className="lotus lotus-b" />

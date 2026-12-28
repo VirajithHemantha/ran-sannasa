@@ -5,21 +5,46 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#060d1f" />
-  <meta name="description" content="The wedding invitation of Nadeesha and Asela, 15 May 2027, Heritage Grand, Badulla." />
-  <title>Nadeesha &amp; Asela | මංගල ආරාධනා</title>
+  <meta name="description" content="The wedding invitation of Dewmi and Nadun, 15 May 2027." />
+  <title>Dewmi &amp; Nadun | Wedding Invitation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- the fonts must never hold up the invitation on a slow connection -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+Upright:wght@500;600&family=Cinzel:wght@500;600&family=Gilda+Display&family=Imperial+Script&family=Maname&family=Pinyon+Script&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+Upright:wght@500;600&family=Cinzel:wght@500;600&family=Gilda+Display&family=Imperial+Script&family=Maname&family=Pinyon+Script&display=swap"></noscript>
   <script>
-    // the storybook at /5 asks for its cover before the code has even arrived
-    if (/^\/5\/?$/.test(location.pathname)) {
-    var code = "__BOOK_FILES__"; // filled in by vite.config.ts when building
-    if (typeof code !== "string") code.forEach(function (f) { var l = document.createElement("link"), css = /css$/.test(f); l.rel = css ? "preload" : "modulepreload"; if (css) l.as = "style"; l.crossOrigin = ""; l.href = "/" + f; document.head.appendChild(l); });
-    [["tome-lid.webp", "image"], ["tome-base.webp", "image"], ["fonts/pinyon.woff2", "font"], ["fonts/infant.woff2", "font"]].forEach(function (f) {
-      var l = document.createElement("link"); l.rel = "preload"; l.as = f[1]; l.href = "/book/" + f[0]; if (f[1] === "font") { l.type = "font/woff2"; l.crossOrigin = ""; } document.head.appendChild(l);
-    }); }
+    // every edition asks for its code and its first pictures before the app has even arrived
+    (function () {
+      var page = (/^\/([1-5]?)\/?$/.exec(location.pathname) || [])[1];
+      if (page === undefined) return;
+      var ask = function (href, as, type) {
+        var l = document.createElement("link");
+        l.rel = as === "module" ? "modulepreload" : "preload";
+        if (as !== "module") l.as = as;
+        if (type) l.type = type;
+        if (as !== "image") l.crossOrigin = "";
+        l.href = href; document.head.appendChild(l);
+      };
+      var code = "__PAGE_FILES__"; // filled in by vite.config.ts when building
+      if (typeof code !== "string") code[page].forEach(function (f) { ask("/" + f, /css$/.test(f) ? "style" : "module"); });
+      var art = {
+        "": [""], // its code is what the scroll waits for, so nothing may compete with it
+        "1": ["potha", "cover", "background", "seal", "tassel", "base", "inner", "title-leaf"],
+        "2": ["treasure", "base", "lid", "lock", "key", "card", "open-base", "open-lid"],
+        "3": ["islands", "clouds", "sky-dawn", "isl-palace", "isl-palace-fx", "branch", "far-a", "far-b", "dove-a", "dove-b"],
+        "4": ["railway", "gate-l", "gate-r", "station"],
+        "5": ["book", "tome-lid", "tome-base"]
+      }[page];
+      art.slice(1).forEach(function (n) {
+        var href = "/" + art[0] + "/" + n + ".webp";
+        if (page !== "3" && n !== "station") return ask(href, "image");
+        // paintings for the graphics card are taken as data; the painter picks them up from here
+        var got = fetch(href).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); });
+        got.catch(function () {}); // the painter asks again by itself
+        (window.earlyArt = window.earlyArt || {})[href] = got;
+      });
+      if (page === "5") ["pinyon", "infant"].forEach(function (n) { ask("/book/fonts/" + n + ".woff2", "font", "font/woff2"); });
+    })();
   </script>
   <link rel="icon" type="image/png" href="/favicon.png" />
 </head>

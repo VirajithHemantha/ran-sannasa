@@ -151,6 +151,9 @@ export interface Put {
 }
 
 export interface Painter {
+  /** Once something is moving, a new painting is handed over in small steps. */
+  gentle: boolean;
+  fetchAhead(names: string[]): Promise<void>;
   W: number; H: number; t: number;
   resize(scale: number): void;
   want(names: string[], keep: string[]): void;
@@ -209,32 +212,62 @@ export function createPainter(cv: HTMLCanvasElement, onChange: () => void): Pain
   };
   setup();
 
-  let wanted: string[] = [];
+  let wanted: string[] = [], turn: Promise<void> = Promise.resolve();
+  const grab = async (src: string) => { const r = await fetch(src); if (!r.ok) throw new Error(String(r.status)); return r.blob(); };
   const load = async (name: string) => {
     if (loading.has(name) || tex.has(name)) return;
     loading.add(name);
-    let img: HTMLImageElement | null = null;
-    for (let i = 0; i < 4 && !dead; i++) {
-      const im = new Image();
-      im.decoding = "async";
-      im.src = url(name) + (i ? `?retry=${i}` : "");
-      try { await im.decode(); img = im; break; } catch {
-        if (im.complete && im.naturalWidth) { img = im; break; }
-        await new Promise((r) => setTimeout(r, 700 * (i + 1)));
-      }
+    // decoded away from the main thread and handed over one per frame, so that no chapter arrives with a jolt
+    let img: ImageBitmap | HTMLImageElement | null = null;
+    for (let i = 0; i < 4 && !dead && !img; i++) {
+      const src = url(name) + (i ? `?retry=${i}` : "");
+      try {
+        if (i < 2) {
+          // index.html may have asked for it before this code arrived
+          const early = i ? undefined : window.earlyArt?.[src];
+          if (early) delete window.earlyArt![src];
+          img = await createImageBitmap(await (early ?? grab(src)), { premultiplyAlpha: "premultiply" });
+        } else { // older browsers take the picture itself
+          const im = new Image(); im.src = src; await im.decode(); img = im;
+        }
+      } catch { await new Promise((r) => setTimeout(r, 500 * i)); }
     }
-    loading.delete(name);
-    if (dead || !img || gl.isContextLost() || !wanted.includes(name)) return;
-    const t = gl.createTexture()!;
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    tex.set(name, { t, w: img.naturalWidth, h: img.naturalHeight });
-    onChange();
+    const mine = turn, frame = () => new Promise<void>((r) => { let f = 0; const go = () => { cancelAnimationFrame(f); clearTimeout(id); r(); }; const id = setTimeout(go, 120); f = requestAnimationFrame(go); });
+    let done = () => {}; turn = new Promise<void>((r) => (done = r));
+    await mine;
+    try {
+      if (self.gentle) await frame();
+      const gone = () => dead || !img || gl.isContextLost() || !wanted.includes(name);
+      if (gone() || !img) return;
+      const t = gl.createTexture()!, tw = img.width, th = img.height, levels = 1 + Math.floor(Math.log2(Math.max(tw, th)));
+      const hold = () => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); };
+      hold(); gl.texStorage2D(gl.TEXTURE_2D, levels, gl.RGBA8, tw, th);
+      // a large painting goes over in strips, one to a frame
+      const rows = "close" in img ? Math.max(64, Math.ceil(700_000 / tw)) : th;
+      for (let y = 0; y < th; y += rows) {
+        if (y && self.gentle) { await frame(); if (gone()) { gl.deleteTexture(t); return; } hold(); }
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, tw, Math.min(rows, th - y), gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+      }
+      if ("close" in img) img.close();
+      if (self.gentle) { await frame(); if (gone()) { gl.deleteTexture(t); return; } hold(); }
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      tex.set(name, { t, w: tw, h: th });
+      onChange();
+    } catch (e) { console.error(name, e); } finally { loading.delete(name); done(); }
+  };
+
+  /** Brings the files of later chapters into the browser's cache, one at a time and behind everything else. */
+  const fetchAhead = async (names: string[]) => {
+    for (const n of new Set(names.flatMap((n) => (PIECES[n as Piece]?.fx ? [n, `${n}-fx`] : [n])))) {
+      while (loading.size && !dead) await new Promise((r) => setTimeout(r, 200));
+      if (dead) return;
+      if (!tex.has(n)) try { await (await fetch(url(n), { priority: "low" } as RequestInit)).blob(); } catch { return; }
+    }
   };
 
   // phones drop the graphics context when the page is in the background; build it again on return
@@ -257,7 +290,7 @@ export function createPainter(cv: HTMLCanvasElement, onChange: () => void): Pain
   };
 
   const self: Painter = {
-    W: 1, H: 1, t: 0,
+    W: 1, H: 1, t: 0, gentle: false, fetchAhead,
     resize(scale) {
       self.W = cv.clientWidth || innerWidth; self.H = cv.clientHeight || innerHeight; dpr = scale;
       cv.width = Math.round(self.W * dpr); cv.height = Math.round(self.H * dpr);

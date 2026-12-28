@@ -10,8 +10,8 @@ export const WEDDING = {
 } as const;
 
 const en = {
-  bride: "Nadeesha",
-  groom: "Asela",
+  bride: "Dewmi",
+  groom: "Nadun",
   brideParents: ["Mr. R.M. Anura Upali", "& Mrs. J.M. Nimali Priyanga"],
   groomParents: ["Mr. G.H.H Wijaya Shantha", "& Mrs. P.M Renuka Ranjani"],
   daughter: "Beloved daughter of",
@@ -22,18 +22,18 @@ const en = {
   venue: "Heritage Grand",
   city: "Badulla",
   timeline: [
-    { time: "10:52 AM", title: "Poruwa Ceremony", sub: "පෝරුව චාරිත්‍ර" },
-    { time: "11:30 AM", title: "Wedding Celebration", sub: "මංගල උත්සවය" },
-    { time: "4:00 PM", title: "Farewell", sub: "සුබ ගමන්" },
+    { time: "10:52 AM", title: "Poruwa Ceremony" },
+    { time: "11:30 AM", title: "Wedding Celebration" },
+    { time: "4:00 PM", title: "Farewell" },
   ],
+  title: "Wedding Invitation",
+  thankYou: "Thank You",
   pull: "Pull the golden cord to unveil our invitation",
   dear: "For",
-  together: "Together with our families",
   honoured: "Honoured guest",
   invite:
     "With joyful hearts, we request the honour of your presence and your blessings as we are united in marriage.",
   dayTitle: "The Auspicious Day",
-  daySub: "සුබ නැකත",
   units: ["Days", "Hours", "Minutes", "Seconds"],
   arrived: "The auspicious hour has come.",
   ceremonyTitle: "The Ceremony",
@@ -63,8 +63,8 @@ export type Text = typeof en;
 export type Lang = "en" | "si";
 
 const si: Text = {
-  bride: "නදීශා",
-  groom: "අසේල",
+  bride: "දෙව්මි",
+  groom: "නදුන්",
   brideParents: ["ආර්.එම්. අනුර උපාලි මහතාගේ සහ", "ජේ.එම්. නිමාලි ප්‍රියංගා මහත්මියගේ"],
   groomParents: ["ජී.එච්.එච්. විජය ශාන්ත මහතාගේ සහ", "පී.එම්. රේණුකා රංජනී මහත්මියගේ"],
   daughter: "ආදරණීය දියණිය",
@@ -75,18 +75,18 @@ const si: Text = {
   venue: "හෙරිටේජ් ග්‍රෑන්ඩ්",
   city: "බදුල්ල",
   timeline: [
-    { time: "පෙ.ව. 10:52", title: "පෝරුව චාරිත්‍ර", sub: "" },
-    { time: "පෙ.ව. 11:30", title: "මංගල උත්සවය", sub: "" },
-    { time: "ප.ව. 4:00", title: "සුබ ගමන්", sub: "" },
+    { time: "පෙ.ව. 10:52", title: "පෝරුව චාරිත්‍ර" },
+    { time: "පෙ.ව. 11:30", title: "මංගල උත්සවය" },
+    { time: "ප.ව. 4:00", title: "සුබ ගමන්" },
   ],
+  title: "විවාහ ආරාධනාවයි",
+  thankYou: "ස්තුතියි",
   pull: "අපගේ ආරාධනය විවර කිරීමට රන් පොට පහළට අදින්න",
   dear: "හිතවත්",
-  together: "අපගේ දෙපවුල සමඟ එක්ව",
   honoured: "හිතවත් ඔබට",
   invite:
     "අපගේ විවාහ මංගල්‍යයට සහභාගී වී, ඔබගේ ආශීර්වාදය ලබා දෙන මෙන් ආදරයෙන් ඇරයුම් කරමු.",
   dayTitle: "සුබ නැකත් දිනය",
-  daySub: "",
   units: ["දින", "පැය", "මිනිත්තු", "තත්පර"],
   arrived: "සුබ මොහොත එළඹ ඇත.",
   ceremonyTitle: "වැඩසටහන",
